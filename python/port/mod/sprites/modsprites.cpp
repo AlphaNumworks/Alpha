@@ -29,7 +29,6 @@ mp_obj_t modsprites_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
     // NOTE: memcpy into a KDColor get a 2 sprites cause sizeof(uint16_t) == 2
     Sprites::Sprite::Data d = s.value();
 
-    // FIXME: Constants and scale ??
     KDRect rect(x, y, 16, 16);
     MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
     KDColor pixels[256];
