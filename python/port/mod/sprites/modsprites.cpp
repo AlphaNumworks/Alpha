@@ -4,7 +4,6 @@
 #include "kandinsky/ion_context.h"
 #include "kandinsky/rect.h"
 #include "port.h"
-#include <cstdio>
 extern "C" {
     #include "modsprite.h"
     #include <py/obj.h>
