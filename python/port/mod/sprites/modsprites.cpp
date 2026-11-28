@@ -4,6 +4,7 @@
 #include "kandinsky/ion_context.h"
 #include "kandinsky/rect.h"
 #include "port.h"
+#include <cstdio>
 extern "C" {
     #include "modsprite.h"
     #include <py/obj.h>
@@ -33,9 +34,16 @@ mp_obj_t modsprites_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
     MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
     KDColor pixels[256];
 
+    KDIonContext::sharedContext()->getPixels(rect, pixels);
+
+    KDColor c1;
+    KDColor c2;
+    uint8_t a;
     for (size_t i = 0; i < 256; ++i) {
-        pixels[i] = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[i]);
-        // KDIonContext::sharedContext()->setPixel(KDPoint(x + (i % 16), y + (i / 16)), Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[i]));
+        c1 = pixels[i];
+        c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[i]);
+        a = (uint8_t)((((uint8_t*)d.buffer)[i]) & 0x03);
+        pixels[i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
     }
 
     KDIonContext::sharedContext()->fillRectWithPixels(rect, pixels, nullptr);
