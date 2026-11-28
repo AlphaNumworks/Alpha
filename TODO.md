@@ -17,6 +17,10 @@
 - [x] New DA / Logo / Name ?? (Alpha)
 - [X] Sprite editor application
 - [X] Sprite python module to draw sprites in python
+    - [X] Draw a sprite in python
+    - [X] Manage alpha by blending new & old color
+    - [ ] List sprites ??
+    - [ ] Optimize the draw_sprite function
 - [ ] Custom application order AND hideable applications
 - [ ] Files application
 - [ ] Calendar application
