@@ -54,7 +54,9 @@ bool about_submenu() {
 
 const char * Bootloader::HomeMenu::getSlotOsText(Slot slot) {
   if (Slot::isFullyValid(slot)) {
-    if (slot.userlandHeader()->isOmega() && slot.userlandHeader()->isUpsilon()) {
+    if (slot.userlandHeader()->isOmega() && slot.userlandHeader()->isUpsilon() && slot.userlandHeader()->isAlpha()) {
+      return Messages::alphaSlot;
+    } else if (slot.userlandHeader()->isOmega() && slot.userlandHeader()->isUpsilon()) {
       return Messages::upsilonSlot;
     } else if (slot.userlandHeader()->isOmega() && slot.kernelHeader()->patchLevel()[0] != '\0') {
       return Messages::omegaSlot;
@@ -85,7 +87,14 @@ const char * Bootloader::HomeMenu::getKernelText(Slot slot) {
 }
 
 const char * Bootloader::HomeMenu::getVersionText(Slot slot) {
-  return Slot::isFullyValid(slot) ? slot.userlandHeader()->isOmega() && slot.userlandHeader()->isUpsilon() && slot.userlandHeader()->isAlpha() ? slot.userlandHeader()->alphaVersion() :  slot.userlandHeader()->isOmega() && slot.userlandHeader()->isUpsilon() ? slot.userlandHeader()->upsilonVersion() : slot.userlandHeader()->isOmega() ? slot.userlandHeader()->omegaVersion() : slot.kernelHeader()->version() : nullptr;
+  return Slot::isFullyValid(slot) ?
+      slot.userlandHeader()->isOmega() && slot.userlandHeader()->isUpsilon() && slot.userlandHeader()->isAlpha() ?
+        slot.userlandHeader()->alphaVersion() :
+        slot.userlandHeader()->isOmega() && slot.userlandHeader()->isUpsilon() ?
+          slot.userlandHeader()->upsilonVersion() :
+          slot.userlandHeader()->isOmega() ?
+            slot.userlandHeader()->omegaVersion() :
+            slot.kernelHeader()->version() : nullptr;
 }
 
 void Bootloader::HomeMenu::setup() {
