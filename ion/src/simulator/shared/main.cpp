@@ -109,6 +109,7 @@ int main(int argc, char * argv[]) {
   }
   if (!volatile_storage) {
     Ion::Simulator::StoreScript::loadPython(&args);
+    Ion::Simulator::StoreScript::loadSprites(&args);
   }
   ion_main(args.argc(), args.argv());
   if (!headless) {
@@ -121,6 +122,7 @@ int main(int argc, char * argv[]) {
 
   if (!volatile_storage) {
     Ion::Simulator::StoreScript::savePython();
+    Ion::Simulator::StoreScript::saveSprites();
   }
 
   return 0;

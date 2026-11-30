@@ -21,7 +21,7 @@ void loadPython(Args * arguments) {
   printf("Loading from %s\n", (path + "python.dat").c_str());
   
   SDL_RWops* save_file = SDL_RWFromFile((path + "python.dat").c_str(), "rb");
-  
+
   if (save_file != NULL) {
     // Calculate checksum
     uint64_t checksum = 0;
