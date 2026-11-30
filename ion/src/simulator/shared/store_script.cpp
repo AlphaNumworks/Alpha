@@ -15,6 +15,9 @@ namespace StoreScript {
 static char* pref_path = nullptr;
 static char* file_buffer = nullptr;
 
+void loadSprites(Args *arguments){}
+void saveSprites(void){}
+
 void loadPython(Args * arguments) {
   pref_path = SDL_GetPrefPath("io.github.upsilon", "upsilon-simulator");
   std::string path(pref_path);
