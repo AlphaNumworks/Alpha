@@ -82,8 +82,7 @@ namespace Sprites
     }
 
     void MenuController::didBecomeFirstResponder(void)
-    {
-        // TODO: Do smth
+    {        // TODO: Do smth
         if (m_selectableTableView.selectedRow() < 0) {
             m_selectableTableView.selectCellAtLocation(0, 0);
         }
@@ -101,7 +100,6 @@ namespace Sprites
 
     int MenuController::numberOfRows(void) const
     {
-        // TODO: Return actual number of rows
         return m_spriteStore->NumberOfSprites() + m_shouldDisplayAddSpriteRow;  // Add sprite
     }
 
@@ -212,13 +210,13 @@ namespace Sprites
         assert(i >= 0 && i < numberOfColumns());
         assert(j >= 0 && j < numberOfRows());
         if (i == 0) {
-            if (j == numberOfRows()-1 && m_shouldDisplayAddSpriteRow) {
+            if (j == numberOfRows() - 1 && m_shouldDisplayAddSpriteRow) {
                 return AddSpriteCellType;
             }
             return SpriteCellType;
         }
         assert(i == 1);
-        if (j == numberOfRows()-1 && m_shouldDisplayAddSpriteRow) {
+        if (j == numberOfRows() - 1 && m_shouldDisplayAddSpriteRow) {
             return EmptyCellType;
         }
         return SpriteParameterCellType;
@@ -269,17 +267,6 @@ namespace Sprites
         return returnValue;
     }
 
-    /* ButtonRowDelegate */
-
-    // Button * MenuController::buttonAtIndex(
-    //     int index,
-    //     ButtonRowController::Position pos
-    // ) const
-    // {
-    //     // TODO: Do smth
-    //     return nullptr;
-    // }
-
     /* Private */
 
     void MenuController::addSprite(void)
@@ -293,7 +280,7 @@ namespace Sprites
         assert(false);
     }
 
-    void MenuController::editSpriteAtIndex(size_t idx)
+    void MenuController::editSpriteAtIndex(int idx)
     {
         assert(idx >= 0 && idx < m_spriteStore->NumberOfSprites());
         Sprite s = m_spriteStore->spriteAtIdx(idx);

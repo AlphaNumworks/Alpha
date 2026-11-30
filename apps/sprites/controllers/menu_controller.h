@@ -80,7 +80,8 @@ namespace Sprites
             void duplicateSprite(Sprite sprite);
 
         private:
-            static constexpr int k_maxNumberOfDisplayableSpriteCells = 5;
+            // NOTE: +1 than code cuz no button
+            static constexpr int k_maxNumberOfDisplayableSpriteCells = 6;
             static constexpr int k_parametersColumbWidth = Metric::EllipsisCellWidth;
             static constexpr int AddSpriteCellType = 0;
             static constexpr int SpriteCellType = 1;
@@ -88,7 +89,7 @@ namespace Sprites
             static constexpr int EmptyCellType = 3;
 
             void addSprite();
-            void editSpriteAtIndex(size_t idx);
+            void editSpriteAtIndex(int idx);
 
             void updateAddSpriteRowDisplay(void);
             bool privateTextFieldDidAbortEditing(TextField * textField, bool menuControllerStaysInResponderChain);
