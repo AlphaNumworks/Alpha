@@ -57,6 +57,7 @@ namespace Sprites
 
             bool isFull(void)
             {
+                // FIXME: Maybe should we set manually a limit to 50 sprites ?
                 return Ion::Storage::sharedStorage()->availableSize() < k_fullFreeSpaceSizeLimit;
             }
 
