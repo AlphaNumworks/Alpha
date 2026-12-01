@@ -1,4 +1,5 @@
 #include "sprite_editor_controller.hpp"
+#include <ion/keyboard.h>
 #include <string.h>
 
 namespace Sprites
@@ -37,8 +38,7 @@ namespace Sprites
         }
         if (evt == Ion::Events::OK || evt == Ion::Events::EXE) {
             if (!m_inPalette) {
-                m_buff[m_view.cursorY() * CanvaView::k_pixelSize + m_view.cursorX()] = m_actualColor;
-                m_view.reloadOnCursor();
+                paintPixel(m_actualColor);
             } else {
                 m_actualColor = m_view.color();
                 m_inPalette = !m_inPalette;
@@ -47,8 +47,7 @@ namespace Sprites
         }
         if (evt == Ion::Events::Backspace) {
             if (!m_inPalette) {
-                m_buff[m_view.cursorY() * CanvaView::k_pixelSize + m_view.cursorX()] = CanvaView::k_alphaColor;
-                m_view.reloadOnCursor();
+                paintPixel(CanvaView::k_alphaColor);
                 return true;
             }
             return false;
@@ -72,6 +71,27 @@ namespace Sprites
             return true;
         }
         return false;
+    }
+
+    void SpriteEditorController::moveCursor(int x, int y)
+    {
+        if (m_inPalette) {
+            m_view.movePaletteByOffset(x, y);
+            return;
+        }
+
+        m_view.moveCursorByOffset(x, y);
+        // NOTE: Paint on cursor move
+        const Ion::Keyboard::State keys = Ion::Keyboard::scan();
+        if (keys.keyDown(Ion::Keyboard::Key::OK) || keys.keyDown(Ion::Keyboard::Key::EXE)) {
+            paintPixel(m_actualColor);
+        }
+    }
+
+    void SpriteEditorController::paintPixel(uint8_t color)
+    {
+        m_buff[m_view.cursorY() * CanvaView::k_pixelSize + m_view.cursorX()] = color;
+        m_view.reloadOnCursor();
     }
 
     void SpriteEditorController::save(void)
