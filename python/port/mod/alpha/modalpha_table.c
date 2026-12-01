@@ -10,6 +10,7 @@ extern const mp_obj_type_t   modalpha_event_type;
 extern const mp_obj_type_t   modalpha_eventbus_type;
 
 static MP_DEFINE_CONST_FUN_OBJ_0(modalpha_key___init___obj, modalpha___init__);
+MP_DEFINE_CONST_FUN_OBJ_3(modalpha_draw_sprite_obj, modalpha_draw_sprite);
 
 static const mp_rom_map_elem_t modalpha_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_alpha)},
@@ -21,6 +22,7 @@ static const mp_rom_map_elem_t modalpha_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR_Keyboard), MP_ROM_PTR(&modalpha_keyboard_type)},
     {MP_ROM_QSTR(MP_QSTR_Event), MP_ROM_PTR(&modalpha_event_type)},
     {MP_ROM_QSTR(MP_QSTR_EventBus), MP_ROM_PTR(&modalpha_eventbus_type)},
+    {MP_ROM_QSTR(MP_QSTR_draw_sprite), MP_ROM_PTR(&modalpha_draw_sprite_obj)},
 };
 
 static MP_DEFINE_CONST_DICT(modalpha_module_globals, modalpha_module_globals_table);
