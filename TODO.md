@@ -21,6 +21,7 @@
     - [X] Manage alpha by blending new & old color
     - [ ] List sprites ??
     - [ ] Optimize the draw_sprite function
+    - [ ] Move sprites into alpha/ module
 - [ ] Custom application order AND hideable applications
 - [ ] Files application
 - [ ] Calendar application
