@@ -12,7 +12,13 @@ mp_obj_t modalpha___init__() {
     return mp_const_none;
 }
 
-mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
+struct SpriteDrawData {
+    Sprites::Sprite::Data data;
+    KDRect rect;
+};
+
+// resolve the sprite and its destination
+static SpriteDrawData prepare_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
 {
     size_t len;
     const char * name = mp_obj_str_get_data(nameo, &len);
@@ -27,11 +33,12 @@ mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
     int x = mp_obj_get_int(xo);
     int y = mp_obj_get_int(yo);
 
-    // NOTE: memcpy into a KDColor get a 2 sprites cause sizeof(uint16_t) == 2
-    Sprites::Sprite::Data d = s.value();
+    return {s.value(), KDRect(x, y, 16, 16)};
+}
 
-    KDRect rect(x, y, 16, 16);
-    MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
+// draw the sprite in the given rect && blend it with the others pixels
+static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect)
+{
     KDColor pixels[256];
 
     KDIonContext::sharedContext()->getPixels(rect, pixels);
@@ -47,19 +54,33 @@ mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
     }
 
     KDIonContext::sharedContext()->fillRectWithPixels(rect, pixels, nullptr);
+}
 
+// python interface: draw one sprite
+mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
+{
+    SpriteDrawData sprite = prepare_sprite(nameo, xo, yo);
+    MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
+    draw_sprite_basic(sprite.data, sprite.rect);
     return mp_const_none;
 }
 
+// python interface: draw a list of sprites
 mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
 {
     mp_obj_iter_buf_t iterBuffer;
     mp_obj_t iterator = mp_getiter(sprites, &iterBuffer);
+    bool sbDisp = false;
     mp_obj_t item;
     while ((item = mp_iternext(iterator)) != MP_OBJ_STOP_ITERATION) {
-        mp_obj_t * sprite;
-        mp_obj_get_array_fixed_n(item, 3, &sprite);
-        modalpha_draw_sprite(sprite[0], sprite[1], sprite[2]);
+        mp_obj_t *args;
+        mp_obj_get_array_fixed_n(item, 3, &args);
+        SpriteDrawData sprite = prepare_sprite(args[0], args[1], args[2]);
+        if (!sbDisp) {
+            MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
+            sbDisp = true;
+        }
+        draw_sprite_basic(sprite.data, sprite.rect);
     }
     return mp_const_none;
 }
