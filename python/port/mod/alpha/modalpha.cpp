@@ -50,3 +50,16 @@ mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
 
     return mp_const_none;
 }
+
+mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
+{
+    mp_obj_iter_buf_t iterBuffer;
+    mp_obj_t iterator = mp_getiter(sprites, &iterBuffer);
+    mp_obj_t item;
+    while ((item = mp_iternext(iterator)) != MP_OBJ_STOP_ITERATION) {
+        mp_obj_t * sprite;
+        mp_obj_get_array_fixed_n(item, 3, &sprite);
+        modalpha_draw_sprite(sprite[0], sprite[1], sprite[2]);
+    }
+    return mp_const_none;
+}
