@@ -83,7 +83,9 @@ namespace Sprites
         m_view.moveCursorByOffset(x, y);
         // NOTE: Paint on cursor move
         const Ion::Keyboard::State keys = Ion::Keyboard::scan();
-        if (keys.keyDown(Ion::Keyboard::Key::OK) || keys.keyDown(Ion::Keyboard::Key::EXE)) {
+        if (keys.keyDown(Ion::Keyboard::Key::Backspace)) {
+            paintPixel(CanvaView::k_alphaColor);
+        } else if (keys.keyDown(Ion::Keyboard::Key::OK) || keys.keyDown(Ion::Keyboard::Key::EXE)) {
             paintPixel(m_actualColor);
         }
     }
