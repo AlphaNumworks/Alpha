@@ -19,6 +19,8 @@ mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
     Sprites::Sprite s = Sprites::SpriteStore::SpriteNamed(name);
 
     if (s.isNull()) {
+        MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->hideAnyDisplayedViewController();
+        mp_printf(&mp_plat_print, "Cannot find sprite : %s\n", name);
         mp_raise_OSError(2);
     }
 
