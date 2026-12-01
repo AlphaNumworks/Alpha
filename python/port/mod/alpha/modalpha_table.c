@@ -10,7 +10,7 @@ extern const mp_obj_type_t   modalpha_event_type;
 extern const mp_obj_type_t   modalpha_eventbus_type;
 
 static MP_DEFINE_CONST_FUN_OBJ_0(modalpha_key___init___obj, modalpha___init__);
-MP_DEFINE_CONST_FUN_OBJ_3(modalpha_draw_sprite_obj, modalpha_draw_sprite);
+static MP_DEFINE_CONST_FUN_OBJ_3(modalpha_draw_sprite_obj, modalpha_draw_sprite);
 
 static const mp_rom_map_elem_t modalpha_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_alpha)},

@@ -578,8 +578,7 @@ Q(dispatch)
 Q(subscribe)
 Q(priority)
 
-// Sprites QSTRs
-Q(sprites)
+// Alpha sprite QSTRs
 Q(draw_sprite)
 
 // utime QSTRs
