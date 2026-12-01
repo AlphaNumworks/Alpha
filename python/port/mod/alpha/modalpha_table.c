@@ -1,6 +1,6 @@
-#include "modalpha.h"
 #include "py/obj.h"
 #include "py/qstr.h"
+#include "modalpha.h"
 
 extern const mp_obj_type_t   modalpha_app_type;
 extern const mp_obj_type_t   modalpha_scene_type;

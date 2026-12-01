@@ -1,9 +1,6 @@
 #ifndef SPRITE_SPRITE_H
     #define SPRITE_SPRITE_H
-
     #include "ion/storage.h"
-    #include "kandinsky/color.h"
-
 
 /**
  * 

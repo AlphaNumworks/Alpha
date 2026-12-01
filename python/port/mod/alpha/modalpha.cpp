@@ -1,7 +1,7 @@
 #include "apps/sprites/store/sprite_store.hpp"
 #include "apps/sprites/views/CanvaView.hpp"
-#include "kandinsky/ion_context.h"
 #include "port.h"
+#include "apps/sprites/sprite/sprite.h"
 
 extern "C" {
     #include "modalpha.h"
