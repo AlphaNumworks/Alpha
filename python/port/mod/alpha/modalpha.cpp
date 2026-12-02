@@ -70,16 +70,14 @@ mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
 {
     mp_obj_iter_buf_t iterBuffer;
     mp_obj_t iterator = mp_getiter(sprites, &iterBuffer);
-    bool sbDisp = false;
     mp_obj_t item;
+    mp_obj_t *args;
+
+    // NOTE: Assuming there is at least one element - too much "if" statements may consume extra CPU cycles
+    MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
     while ((item = mp_iternext(iterator)) != MP_OBJ_STOP_ITERATION) {
-        mp_obj_t *args;
         mp_obj_get_array_fixed_n(item, 3, &args);
         SpriteDrawData sprite = prepare_sprite(args[0], args[1], args[2]);
-        if (!sbDisp) {
-            MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
-            sbDisp = true;
-        }
         draw_sprite_basic(sprite.data, sprite.rect);
     }
     return mp_const_none;
