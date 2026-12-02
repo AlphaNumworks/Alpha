@@ -83,3 +83,16 @@ mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
     }
     return mp_const_none;
 }
+
+mp_obj_t modalpha_list_sprites(void)
+{
+    mp_obj_t l = mp_obj_new_list(0, nullptr);
+    Sprites::Sprite s;
+
+    for (int i = 0; i < Sprites::SpriteStore::NumberOfSprites(); ++i) {
+        s = Sprites::SpriteStore::spriteAtIdx(i);
+        mp_obj_t str = mp_obj_new_str(s.fullName(), strlen(s.fullName()) - (Sprites::SpriteStore::k_spriteExtensionLength + 1));
+        mp_obj_list_append(l, str);
+    }
+    return l;
+}
