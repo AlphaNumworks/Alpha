@@ -1,4 +1,4 @@
-<p align="center"><img src="./.github/assets/alpha-banner.png" alt="Alpha" /></p>
+<p align="center"><img src="https://github.com/AlphaNumworks/Alpha-Design/blob/main/banner/alpha-banner.png" alt="Alpha" /></p>
 
 <p align="center">
   <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><img alt="cc by-nc-sa 4.0" src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-525252.svg?labelColor=292929&logo=creative%20commons&style=for-the-badge" /></a>
