@@ -12,6 +12,7 @@ mp_obj_t modalpha___init__() {
     return mp_const_none;
 }
 
+// FIXME: Maybe there a cleanier way to handle this, without creating a new struct ?
 struct SpriteDrawData {
     Sprites::Sprite::Data data;
     KDRect rect;
