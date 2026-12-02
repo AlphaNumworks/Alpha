@@ -40,10 +40,10 @@ namespace Sprites
 
     bool Sprite::nameCompliant(const char * name)
     {
-        /* We allow here the empty script name ".py", because it is the name used to
+        /* We allow here the empty script name ".spr", because it is the name used to
         * create a new empty script. When naming or renaming a script, we check
         * elsewhere that the name is no longer empty.
-        * The name format is ([a-z_][a-z0-9_]*)*\.py
+        * The name format is ([a-z_][a-z0-9_]*)*\.spr
         *
         * We do not allow upper cases in the script names because script names are
         * used in the URLs of the NumWorks workshop website and we do not want
