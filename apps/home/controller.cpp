@@ -104,9 +104,30 @@ bool Controller::handleEvent(Ion::Events::Event event) {
       if (GlobalPreferences::sharedGlobalPreferences()->examMode() == GlobalPreferences::ExamMode::Dutch || GlobalPreferences::sharedGlobalPreferences()->examMode() == GlobalPreferences::ExamMode::NoSymNoText || GlobalPreferences::sharedGlobalPreferences()->examMode() == GlobalPreferences::ExamMode::NoSym) {
         App::app()->displayWarning(I18n::Message::ForbiddenAppInExamMode1, I18n::Message::ForbiddenAppInExamMode2);
       } else {
-        External::Archive::File executable;
-        if (External::Archive::executableAtIndex(index - container->numberOfApps(), executable)) {
-          uint32_t res = External::Archive::executeFile(executable.name, ((App *)m_app)->heap(), ((App *)m_app)->heapSize());
+        // Upsilon External app
+        if (index - container->numberOfApps() < (int)External::Archive::numberOfExecutables()) {
+          External::Archive::File executable;
+          if (External::Archive::executableAtIndex(index - container->numberOfApps(), executable)) {
+            uint32_t res = External::Archive::executeFile(executable.name, ((App *)m_app)->heap(), ((App *)m_app)->heapSize());
+            ((App*)m_app)->redraw();
+            switch(res) {
+              case 0:
+                break;
+              case 1:
+                Container::activeApp()->displayWarning(I18n::Message::ExternalAppApiMismatch);
+                break;
+              case 2:
+                Container::activeApp()->displayWarning(I18n::Message::StorageMemoryFull1);
+                break;
+              default:
+                Container::activeApp()->displayWarning(I18n::Message::ExternalAppExecError);
+                break;
+            }
+            return true;
+          }
+        } else {
+          // NWA External app
+          uint32_t res = External::NWA::executeApp(index - container->numberOfApps() - (int)External::Archive::numberOfExecutables());
           ((App*)m_app)->redraw();
           switch(res) {
             case 0:
@@ -165,22 +186,6 @@ bool Controller::handleEvent(Ion::Events::Event event) {
       return m_view.selectableTableView()->selectCellAtLocation(column, row);
     }
   }
-
-  #if HOME_DISPLAY_EXTERNALS
-  // Launch NWA app
-  // TODO: Integrate into home grid, like extapp (Upsilon) external apps
-  if (event == Ion::Events::Pi) {
-    External::NWA::executeApp(0);
-    ((App*)m_app)->redraw();
-    return true;
-  }
-
-  if (event == Ion::Events::Sqrt) {
-    External::NWA::executeApp(1);
-    ((App*)m_app)->redraw();
-    return true;
-  }
-  #endif
 
   return false;
 }
@@ -259,6 +264,14 @@ void Controller::willDisplayCellAtLocation(HighlightCell * cell, int i, int j) {
       }
 
       appCell->setVisible(true);
+    } else if (External::NWA::appAtIndex(appIndex - container->numberOfApps() - External::Archive::numberOfExecutables())) {
+      const External::NWA::NWAExtendedInfo appInfo = External::NWA::extendedInfoAtIndex(appIndex - container->numberOfApps() - External::Archive::numberOfExecutables());
+      if (appInfo.m_iconSize == 0 || appInfo.m_icon == nullptr) {
+        appCell->setExtAppDescriptor(appInfo.m_appName, ImageStore::ExternalIcon);
+      } else {
+        appCell->setExtAppDescriptor(appInfo.m_appName, appInfo.m_icon, appInfo.m_iconSize);
+      }
+      appCell->setVisible(true);
     } else {
       appCell->setVisible(false);
     }
@@ -276,7 +289,7 @@ int Controller::numberOfIcons() const {
   AppsContainer * container = AppsContainer::sharedAppsContainer();
   assert(container->numberOfApps() > 0);
 #ifdef HOME_DISPLAY_EXTERNALS
-  return container->numberOfApps() - 1 + External::Archive::numberOfExecutables();
+  return container->numberOfApps() - 1 + External::Archive::numberOfExecutables() + External::NWA::numberOfApps();
 #else
   return container->numberOfApps() - 1;
 #endif

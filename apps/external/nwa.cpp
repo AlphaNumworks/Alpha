@@ -2,6 +2,7 @@
 #include "archive.h"
 #include "extapp_api.h"
 #include "../global_preferences.h"
+#include "kandinsky/color.h"
 #include <ion.h>
 
 #include <string.h>
@@ -38,7 +39,10 @@ const NWAHeader * firstApp() {
   }
 
   const NWAHeader * appHeader = reinterpret_cast<const NWAHeader*>(Ion::externalAppsFlashStart());
-  return appHeader;
+  if (isSane(appHeader)) {
+    return appHeader;
+  }
+  return nullptr;
 }
 
 const NWAHeader * nextApp(const NWAHeader * appHeader) {
@@ -51,7 +55,10 @@ const NWAHeader * nextApp(const NWAHeader * appHeader) {
   // was exactly one sector, for example)
   if (endofAppAddress == roundedEndOfAppAddress) {
     const NWAHeader * nextAppHeader = (const NWAHeader *)roundedEndOfAppAddress;
-    return nextAppHeader;
+    if (isSane(nextAppHeader)) {
+      return nextAppHeader;
+    }
+    return nullptr;
   }
 
   // Otherwise, skip the partially filled sector
@@ -123,11 +130,32 @@ uint32_t executeApp(size_t index) {
   return -1;
 }
 
+NWAExtendedInfo extendedInfoAtIndex(size_t index) {
+  const NWAHeader * header = appAtIndex(index);
+
+  return {
+    .m_appName = (const char *)header + header->m_appNameOffset,
+    .m_icon = (const uint8_t *)header + header->m_appIconOffset,
+    .m_iconSize = header->m_appIconSize,
+  };
+}
 
 #else
 
+NWAHeader nwa_fake_app_header_content = {
+  .m_header = k_appHeaderMagik,
+  .m_apiLevel = 0,
+  .m_appNameOffset = sizeof(NWAHeader),
+  .m_appIconOffset = 0,
+  .m_entrypointOffset = 0,
+  .m_size = 20,
+  .m_footer = k_appHeaderMagik,
+};
+
+const char * nwa_fake_app_header_name = "NWA App";
+
 const NWAHeader * firstApp() {
-  return nullptr;
+  return &nwa_fake_app_header_content;
 }
 
 const NWAHeader * nextApp(const NWAHeader * appHeader) {
@@ -135,16 +163,45 @@ const NWAHeader * nextApp(const NWAHeader * appHeader) {
 }
 
 const NWAHeader * appAtIndex(size_t index) {
+  if (index == 0) {
+    return firstApp();
+  }
   return nullptr;
 }
 
 uint32_t executeApp(size_t index) {
+  if (index == 0) {
+    KDRect rect(10, 10, 300, 220);
+    Ion::Display::pushRectUniform(rect, KDColorGreen);
+    Ion::Keyboard::scan();
+    Ion::Timing::msleep(1000);
+    return 0;
+  }
   return -1;
+}
+
+NWAExtendedInfo extendedInfoAtIndex(size_t index) {
+  if (index == 0) {
+    return {
+      .m_appName = nwa_fake_app_header_name,
+      .m_icon = nullptr,
+    };
+  } else {
+    return {
+      .m_appName = nullptr,
+      .m_icon = nullptr,
+      .m_iconSize = 0,
+    };
+  }
 }
 
 #endif
 
 size_t numberOfApps() {
+  if (!GlobalPreferences::sharedGlobalPreferences()->externalAppShown()) {
+    return 0;
+  }
+
   const NWAHeader * appHeader = firstApp();
   size_t count = 0;
 
@@ -155,6 +212,7 @@ size_t numberOfApps() {
 
   return count;
 }
+
 
 }
 }
