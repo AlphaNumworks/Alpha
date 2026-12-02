@@ -16,12 +16,18 @@
 - [X] New theme
 - [x] New DA / Logo / Name ?? (Alpha)
 - [X] Sprite editor application
+- [X] Sprite python module to draw sprites in python
+    - [X] Draw a sprite in python
+    - [X] Manage alpha by blending new & old color
+    - [ ] List sprites ??
+    - [ ] Optimize the draw_sprite function
+    - [ ] Move sprites into alpha/ module
 - [ ] Custom application order AND hideable applications
 - [ ] Files application
 - [ ] Calendar application
 
 ## Website
-- [ ] A website (w/ github pages?)
+- [X] A website (w/ github pages?)
 - [ ] Download bootloader AND slots with website
 - [ ] Dynamic changelog (maybe admin page)
 - [ ] Forum and news like TI planet but for numworks or Alpha ?
