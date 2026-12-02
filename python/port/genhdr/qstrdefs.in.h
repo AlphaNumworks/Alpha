@@ -580,6 +580,7 @@ Q(priority)
 
 // Alpha sprite QSTRs
 Q(draw_sprite)
+Q(draw_sprites)
 
 // utime QSTRs
 Q(localtime)
