@@ -87,11 +87,11 @@ language_preferences = apps/language_preferences.csv
 # The header is referred to as <apps/i18n.h> so make sure it's findable this way
 SFLAGS += -I$(BUILD_DIR)
 
-i18n_files += $(addprefix apps/language_,$(addsuffix .universal.i18n, $(EPSILON_I18N)))
+i18n_files += $(addprefix apps/i18n/language_,$(addsuffix .universal.i18n, $(EPSILON_I18N)))
 
-i18n_files += $(call i18n_with_universal_for,shared)
-i18n_files += $(call i18n_with_universal_for,toolbox)
-i18n_files += $(call i18n_without_universal_for,variables)
+i18n_files += $(call i18n_with_universal_for,i18n/shared)
+i18n_files += $(call i18n_with_universal_for,i18n/toolbox)
+i18n_files += $(call i18n_without_universal_for,i18n/variables)
 
 $(eval $(call rule_for, \
   I18N, \
