@@ -4,6 +4,3 @@
 [submodule "apps/atomic"]
 	path = apps/atomic
 	url = https://github.com/UpsilonNumworks/atomic.git
-[submodule "apps/sprites"]
-	path = apps/sprites
-	url = https://github.com/AlphaNumworks/Alpha-Sprites.git
