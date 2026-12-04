@@ -1,5 +1,5 @@
 #include "sprite_name_cell.h"
-#include "app.h"
+#include "escher/container.h"
 #include <assert.h>
 
 namespace Sprites {
