@@ -6,6 +6,14 @@
 
 namespace Sprites
 {
+    constexpr CanvaView::Tool k_tools[] = {
+        CanvaView::Tool::Pix, CanvaView::Tool::Rect, CanvaView::Tool::Circle
+    };
+    constexpr int k_toolCount = sizeof(k_tools) / sizeof(k_tools[0]);
+    constexpr int k_toolCellSize = 30;
+    constexpr int k_menuTop = CanvaView::k_paletteNumberOfCells * CanvaView::k_paletteCellSize + 2;
+    constexpr int k_helpTop = k_menuTop + k_toolCellSize + 1;
+    constexpr int k_helpLineHeight = 14;
 
     constexpr uint8_t CanvaView::k_paletteOrder[64];
 
@@ -37,30 +45,90 @@ namespace Sprites
             }
         }
 
-        const I18n::Message help[] = {
-            I18n::Message::SpritesOkExe,
-            I18n::Message::SpritesToolBox,
-            I18n::Message::SpritesBackspace,
-            I18n::Message::SpritesBack
-        };
-        for (int i = 0; i < 4; i++) {
+        for (Tool tool : k_tools) {
+            const KDRect cell = toolCell(tool);
+            const KDColor background = tool == m_tool ? Palette::Select : KDColorWhite;
+            const KDColor border = m_focus == Focus::Tools && tool == m_toolCursor ? KDColorBlack : Palette::GrayDark;
+            ctx->fillRect(cell, background);
+            ctx->strokeRect(cell, border);
+            if (m_focus == Focus::Tools && tool == m_toolCursor) {
+                ctx->strokeRect(KDRect(cell.x() + 1, cell.y() + 1, cell.width() - 2, cell.height() - 2), border);
+            }
+
+            const KDCoordinate x = cell.x() + cell.width() / 2;
+            const KDCoordinate y = cell.y() + cell.height() / 2;
+            switch (tool) {
+                // Draw the tool icon
+                case Tool::Pix:
+                    ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack); # pixel
+                    break;
+                case Tool::Rect:
+                    ctx->strokeRect(KDRect(x - 7, y - 5, 14, 10), KDColorBlack); # rectangle
+                    break;
+                case Tool::Circle:
+                    ctx->drawCircle(KDPoint(x, y), 6, KDColorBlack); # circle
+                    break;
+            }
+        }
+
+        auto drawHelp = [ctx](I18n::Message message, int line) {
             ctx->drawString(
-                I18n::translate(help[i]),
-                KDPoint(k_paletteOffsetX, 130 + i * 16),
+                I18n::translate(message),
+                KDPoint(k_paletteOffsetX, k_helpTop + line * k_helpLineHeight),
                 KDFont::SmallFont,
                 Palette::GrayDark,
                 Palette::GrayBright
             );
+        };
+        drawHelp(I18n::Message::SpritesToolBox, 0);
+        if (m_focus != Focus::Canvas) {
+            drawHelp(I18n::Message::Ok, 1);
+        } else if (m_tool == Tool::Pix) {
+            drawHelp(I18n::Message::SpritesOkExe, 1);
+            drawHelp(I18n::Message::SpritesBackspace, 2);
         }
+        drawHelp(I18n::Message::SpritesBack, 3);
 
-        // NOTE: Stroke only draws borders
-        auto r = cellAt(m_x, m_y);
-        ctx->strokeRect(r, KDColorBlack);
-        ctx->strokeRect(KDRect(r.left() + 1, r.top() + 1, r.width() - 2, r.height() - 2), KDColorWhite);
+        if (m_focus != Focus::Tools) {
+            const KDRect cursor = m_focus == Focus::Canvas ? cellAt(m_x, m_y) : paletteAt(m_px, m_py);
+            ctx->strokeRect(cursor, KDColorBlack);
+            ctx->strokeRect(KDRect(cursor.x() + 1, cursor.y() + 1, cursor.width() - 2, cursor.height() - 2), KDColorWhite);
+        }
+    }
 
-        auto rp = paletteAt(m_px, m_py);
-        ctx->strokeRect(rp, KDColorBlack);
-        ctx->strokeRect(KDRect(rp.left() + 1, rp.top() + 1, rp.width() - 2, rp.height() - 2), KDColorWhite);
+    void CanvaView::setFocus(Focus focus)
+    {
+        m_focus = focus;
+        if (focus == Focus::Tools) {
+            m_toolCursor = m_tool;
+        }
+        markRectAsDirty(bounds());
+    }
+
+    void CanvaView::moveToolCursor(int offsetX)
+    {
+        markRectAsDirty(toolCell(m_toolCursor));
+        const int nextIndex = (static_cast<int>(m_toolCursor) + offsetX + k_toolCount) % k_toolCount;
+        m_toolCursor = k_tools[nextIndex];
+        markRectAsDirty(toolCell(m_toolCursor));
+    }
+
+    void CanvaView::selectTool()
+    {
+        m_tool = m_toolCursor;
+        setFocus(Focus::Canvas);
+    }
+
+    KDRect CanvaView::toolCell(Tool tool) const
+    {
+        constexpr int paletteWidth = k_paletteNumberOfCells * k_paletteCellSize;
+        constexpr int cellGap = (paletteWidth - k_toolCount * k_toolCellSize) / (k_toolCount - 1);
+        return KDRect(
+            k_paletteOffsetX + static_cast<int>(tool) * (k_toolCellSize + cellGap),
+            k_menuTop,
+            k_toolCellSize,
+            k_toolCellSize
+        );
     }
 
     void CanvaView::moveCursorByOffset(int offsetX, int offsetY)

@@ -28,6 +28,7 @@ namespace Sprites
 
     bool SpriteEditorController::handleEvent(Ion::Events::Event evt)
     {
+        using Focus = CanvaView::Focus;
         if (evt == Ion::Events::Back) {
             save();
             return false;
@@ -37,16 +38,22 @@ namespace Sprites
             return true;
         }
         if (evt == Ion::Events::OK || evt == Ion::Events::EXE) {
-            if (!m_inPalette) {
-                paintPixel(m_actualColor);
-            } else {
-                m_actualColor = m_view.color();
-                m_inPalette = !m_inPalette;
+            switch (m_view.focus()) {
+                case Focus::Canvas:
+                    paintPixel(m_actualColor);
+                    break;
+                case Focus::Palette:
+                    m_actualColor = m_view.color();
+                    m_view.setFocus(Focus::Canvas);
+                    break;
+                case Focus::Tools:
+                    m_view.selectTool();
+                    break;
             }
             return true;
         }
         if (evt == Ion::Events::Backspace) {
-            if (!m_inPalette) {
+            if (m_view.focus() == Focus::Canvas) {
                 paintPixel(CanvaView::k_alphaColor);
                 return true;
             }
@@ -67,7 +74,17 @@ namespace Sprites
             return true;
         }
         if (evt == Ion::Events::Toolbox) {
-            m_inPalette = !m_inPalette;
+            switch (m_view.focus()) {
+                case Focus::Canvas:
+                    m_view.setFocus(Focus::Palette);
+                    break;
+                case Focus::Palette:
+                    m_view.setFocus(Focus::Tools);
+                    break;
+                case Focus::Tools:
+                    m_view.setFocus(Focus::Canvas);
+                    break;
+            }
             return true;
         }
         return false;
@@ -75,12 +92,21 @@ namespace Sprites
 
     void SpriteEditorController::moveCursor(int x, int y)
     {
-        if (m_inPalette) {
-            m_view.movePaletteByOffset(x, y);
-            return;
+        using Focus = CanvaView::Focus;
+        switch (m_view.focus()) {
+            case Focus::Palette:
+                m_view.movePaletteByOffset(x, y);
+                return;
+            case Focus::Tools:
+                if (x != 0) {
+                    m_view.moveToolCursor(x);
+                }
+                return;
+            case Focus::Canvas:
+                m_view.moveCursorByOffset(x, y);
+                break;
         }
 
-        m_view.moveCursorByOffset(x, y);
         // NOTE: Paint on cursor move
         const Ion::Keyboard::State keys = Ion::Keyboard::scan();
         if (keys.keyDown(Ion::Keyboard::Key::Backspace)) {
@@ -92,6 +118,9 @@ namespace Sprites
 
     void SpriteEditorController::paintPixel(uint8_t color)
     {
+        if (m_view.tool() != CanvaView::Tool::Pencil) {
+            return;
+        }
         m_buff[m_view.cursorY() * CanvaView::k_pixelSize + m_view.cursorX()] = color;
         m_view.reloadOnCursor();
     }
