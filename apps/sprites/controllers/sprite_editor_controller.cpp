@@ -118,7 +118,7 @@ namespace Sprites
 
     void SpriteEditorController::paintPixel(uint8_t color)
     {
-        if (m_view.tool() != CanvaView::Tool::Pencil) {
+        if (m_view.tool() != CanvaView::Tool::Pix) {
             return;
         }
         m_buff[m_view.cursorY() * CanvaView::k_pixelSize + m_view.cursorX()] = color;

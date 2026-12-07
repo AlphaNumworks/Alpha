@@ -9,7 +9,7 @@ namespace Sprites
     {
         public:
             enum class Focus { Canvas, Palette, Tools }; // liste every focus
-            enum class Tool { Pix, Rect, Circle }; // list every tool
+            enum class Tool  { Pix, Rect, Circle };      // list every tool
 
             static constexpr int k_pixelSize = 16;
             static constexpr int k_cellSize  = 12; // (222px // 16)
@@ -77,8 +77,8 @@ namespace Sprites
             // NOTE: vvv Palette cursor !!
             int m_px{0}, m_py{0};
             Focus m_focus{Focus::Canvas};
-            Tool m_tool{Tool::Pencil};
-            Tool m_toolCursor{Tool::Pencil};
+            Tool m_tool{Tool::Pix};
+            Tool m_toolCursor{Tool::Pix};
     };
 
 }

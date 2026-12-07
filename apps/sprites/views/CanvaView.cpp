@@ -60,13 +60,13 @@ namespace Sprites
             switch (tool) {
                 // Draw the tool icon
                 case Tool::Pix:
-                    ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack); # pixel
+                    ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack); // pixel
                     break;
                 case Tool::Rect:
-                    ctx->strokeRect(KDRect(x - 7, y - 5, 14, 10), KDColorBlack); # rectangle
+                    ctx->strokeRect(KDRect(x - 7, y - 5, 14, 10), KDColorBlack); // rectangle
                     break;
                 case Tool::Circle:
-                    ctx->drawCircle(KDPoint(x, y), 6, KDColorBlack); # circle
+                    ctx->drawCircle(KDPoint(x, y), 6, KDColorBlack); // circle
                     break;
             }
         }
