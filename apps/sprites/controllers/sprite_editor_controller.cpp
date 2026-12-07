@@ -121,7 +121,7 @@ namespace Sprites
         if (m_view.tool() != CanvaView::Tool::Pix) {
             return;
         }
-        m_buff[m_view.cursorY() * CanvaView::k_pixelSize + m_view.cursorX()] = color;
+        m_buff[m_view.cursorY() * CanvaView::k_numberOfPixels + m_view.cursorX()] = color;
         m_view.reloadOnCursor();
     }
 

@@ -11,8 +11,8 @@ namespace Sprites
             enum class Focus { Canvas, Palette, Tools }; // liste every focus
             enum class Tool  { Pix, Rect, Circle };      // list every tool
 
-            static constexpr int k_pixelSize = 16;
-            static constexpr int k_cellSize  = 12; // (222px // 16)
+            static constexpr int k_numberOfPixels = 16;
+            // static constexpr int k_cellSize  = 12; // (222px // 16)
 
             // NOTE: 8x8 = 64
             static constexpr int k_paletteNumberOfCells = 8;
@@ -49,7 +49,7 @@ namespace Sprites
 
             void moveCursorByOffset(int offsetX, int offsetY);
 
-            KDRect cellAt(int x, int y) const;
+            KDRect cellAt(int x, int y, int offsetX = 0, int offsetY = 0) const;
 
             int cursorX(void) const { return m_x; }
             int cursorY(void) const { return m_y; }
@@ -76,9 +76,11 @@ namespace Sprites
             int m_x{0}, m_y{0};
             // NOTE: vvv Palette cursor !!
             int m_px{0}, m_py{0};
+
             Focus m_focus{Focus::Canvas};
             Tool m_tool{Tool::Pix};
             Tool m_toolCursor{Tool::Pix};
+            int  m_pixelCellSize = 12;
     };
 
 }
