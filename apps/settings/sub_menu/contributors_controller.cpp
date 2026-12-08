@@ -30,14 +30,15 @@ int ContributorsController::reusableCellCount(int type) {
   return k_totalNumberOfCell;
 }
 
-constexpr static short s_numberOfAlphaDevelopers = 2; 
+constexpr static short s_numberOfAlphaDevelopers = 3; 
 constexpr static int s_numberOfUpsilonDevelopers = 5;
 
 // Hope it works with constexpr
-constexpr static int s_numberOfDevelopers = 20;
+constexpr static int s_numberOfDevelopers = 21;
 
 constexpr static I18n::Message s_developersUsernames[s_numberOfDevelopers] = {
   I18n::Message::PGauthierMalfilatre,
+  I18n::Message::PLucasCialdella,
   I18n::Message::PEliottDamagnez,
   I18n::Message::PLaurianFournier,
   I18n::Message::PYannCouturier,
