@@ -19,6 +19,11 @@ namespace Sprites
             static constexpr int k_paletteOffsetX       = 200;
             static constexpr int k_paletteCellSize      = 14;
 
+            static constexpr int k_previewNumberOfCells = k_numberOfPixels;
+            static constexpr int8_t k_previewCellSize   = 1;
+            static constexpr int k_previewOffsetX       = k_paletteOffsetX                           + 10;
+            static constexpr int k_previewOffsetY       = k_paletteNumberOfCells * k_paletteCellSize + 10;
+
             static constexpr uint8_t k_paletteOrder[64] = {
                 16, 32, 48, 36, 37, 52, 53, 58,
                 20, 40, 41, 56, 57, 60, 61, 62,
@@ -56,6 +61,7 @@ namespace Sprites
 
             void reloadOnCursor(void) {
                 markRectAsDirty(cellAt(m_x, m_y));
+                markRectAsDirty(KDRect(k_previewOffsetX + m_x, k_previewOffsetY + m_y, k_previewCellSize, k_previewCellSize));
             }
 
             void movePaletteByOffset(int offX, int offY);

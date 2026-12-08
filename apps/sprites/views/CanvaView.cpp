@@ -54,9 +54,13 @@ namespace Sprites
 
         // NOTE: Draw preview
         // TODO: Mark as Dirty
-        for (size_t y = 0; y < k_numberOfPixels; ++y) {
-            for (size_t x = 0; x < k_numberOfPixels; ++x) {
-                ctx->setPixel(KDPoint(x + k_paletteOffsetX, y + k_paletteCellSize * k_paletteNumberOfCells), toKDColor(m_buff[y * 16 + x]));
+        for (size_t y = 0; y < k_previewNumberOfCells; ++y) {
+            for (size_t x = 0; x < k_previewNumberOfCells; ++x) {
+                uint8_t cuint = m_buff[y * k_numberOfPixels + x];
+                if ((cuint & 3) == 0) {
+                    continue;
+                }
+                ctx->setPixel(KDPoint(x + k_previewOffsetX, y + k_previewOffsetY), toKDColor(cuint));
             }
         }
 
