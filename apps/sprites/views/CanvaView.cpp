@@ -24,15 +24,16 @@ namespace Sprites
 
     void CanvaView::drawRect(KDContext * ctx, KDRect rect) const
     {
-        int offset = (320 - (m_pixelCellSize * k_numberOfPixels)) / 2;
         KDCoordinate h = m_pixelCellSize / 2;
 
         ctx->fillRect(rect, Palette::GrayBright);
+
+        // NOTE: Draw editor
         for (int y = 0; y < k_numberOfPixels; ++y) {
             for (int x = 0; x < k_numberOfPixels; ++x) {
                 uint8_t cuint = m_buff[y * k_numberOfPixels + x];
 
-                KDRect r = cellAt(x, y, offset, 0);
+                KDRect r = cellAt(x, y, 0, 0);
 
                 if ((cuint & 3) == 0) {
                     ctx->fillRect(r, KDColorWhite);
@@ -44,11 +45,20 @@ namespace Sprites
             }
         }
 
-        // for (size_t y = 0; y < k_paletteNumberOfCells; ++y) {
-        //     for (size_t x = 0; x < k_paletteNumberOfCells; ++x) {
-        //         ctx->fillRect(paletteAt(x, y), toKDColor((k_paletteOrder[y * k_paletteNumberOfCells + x] << 2) | 3));
-        //     }
-        // }
+        // NOTE: Draw palette
+        for (size_t y = 0; y < k_paletteNumberOfCells; ++y) {
+            for (size_t x = 0; x < k_paletteNumberOfCells; ++x) {
+                ctx->fillRect(paletteAt(x, y), toKDColor((k_paletteOrder[y * k_paletteNumberOfCells + x] << 2) | 3));
+            }
+        }
+
+        // NOTE: Draw preview
+        // TODO: Mark as Dirty
+        for (size_t y = 0; y < k_numberOfPixels; ++y) {
+            for (size_t x = 0; x < k_numberOfPixels; ++x) {
+                ctx->setPixel(KDPoint(x + k_paletteOffsetX, y + k_paletteCellSize * k_paletteNumberOfCells), toKDColor(m_buff[y * 16 + x]));
+            }
+        }
 
         // for (Tool tool : k_tools) {
         //     const KDRect cell = toolCell(tool);
