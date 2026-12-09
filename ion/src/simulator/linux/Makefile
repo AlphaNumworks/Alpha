@@ -30,6 +30,7 @@ ion_src += $(addprefix ion/src/simulator/shared/, \
   journal.cpp \
   state_file.cpp \
   store_script.cpp \
+  store_sprite.cpp \
 )
 
 ifeq ($(EPSILON_TELEMETRY),1)

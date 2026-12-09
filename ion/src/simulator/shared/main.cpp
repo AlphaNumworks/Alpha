@@ -12,6 +12,7 @@
 #include <sys/resource.h>
 #endif
 #include "store_script.h"
+#include "store_sprite.h"
 #include <iostream>
 
 /* The Args class allows parsing and editing command-line arguments
@@ -89,7 +90,7 @@ int main(int argc, char * argv[]) {
     std::cout << "Options:" << std::endl;
     std::cout << "  -f, --fullscreen          Starts the emulator in fullscreen" << std::endl;
     std::cout << "  -s, --screen-only         Disable the keyboard." << std::endl;
-    std::cout << "  -v, --volatile            Disable saving and loading python scripts from file." << std::endl;
+    std::cout << "  -v, --volatile            Disable saving and loading python scripts and sprites from file." << std::endl;
     std::cout << "  -u, --unresizable         Disable resizing the window." << std::endl;
     std::cout << "  -h, --help                Show this help menu." << std::endl;
     return 0;
@@ -108,6 +109,7 @@ int main(int argc, char * argv[]) {
     Haptics::init();
   }
   if (!volatile_storage) {
+    Ion::Simulator::StoreSprite::loadSprite();
     Ion::Simulator::StoreScript::loadPython(&args);
   }
   ion_main(args.argc(), args.argv());
@@ -121,6 +123,7 @@ int main(int argc, char * argv[]) {
 
   if (!volatile_storage) {
     Ion::Simulator::StoreScript::savePython();
+    Ion::Simulator::StoreSprite::saveSprite();
   }
 
   return 0;

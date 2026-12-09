@@ -11,6 +11,7 @@ ion_src += $(addprefix ion/src/simulator/shared/, \
   clipboard_helper.cpp \
   haptics.cpp \
 	store_script.cpp \
+	store_sprite.cpp \
 )
 
 ion_src += ion/src/shared/collect_registers.cpp
