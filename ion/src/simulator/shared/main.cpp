@@ -11,8 +11,9 @@
 #include <signal.h>
 #include <sys/resource.h>
 #endif
-#include "store_script.h"
-#include "store_sprite.h"
+#include "store_records.h"
+#include <vector>
+#include "main.h"
 #include <iostream>
 
 /* The Args class allows parsing and editing command-line arguments
@@ -109,8 +110,7 @@ int main(int argc, char * argv[]) {
     Haptics::init();
   }
   if (!volatile_storage) {
-    Ion::Simulator::StoreSprite::loadSprite();
-    Ion::Simulator::StoreScript::loadPython(&args);
+    Ion::Simulator::StoreRecords::loadRecords();
   }
   ion_main(args.argc(), args.argv());
   if (!headless) {
@@ -122,8 +122,7 @@ int main(int argc, char * argv[]) {
   }
 
   if (!volatile_storage) {
-    Ion::Simulator::StoreScript::savePython();
-    Ion::Simulator::StoreSprite::saveSprite();
+    Ion::Simulator::StoreRecords::saveRecords();
   }
 
   return 0;

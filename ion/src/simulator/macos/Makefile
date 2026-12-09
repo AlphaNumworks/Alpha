@@ -14,8 +14,7 @@ ion_src += $(addprefix ion/src/simulator/shared/, \
   collect_registers.cpp \
   haptics.cpp \
   journal.cpp \
-  store_script.cpp \
-  store_sprite.cpp \
+  store_records.cpp \
 )
 
 # Include architecture-specific assembly files

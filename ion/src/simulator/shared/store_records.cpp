@@ -1,5 +1,5 @@
-#include "store_sprite.h"
-#include <ion/storage.h>
+#include "store_records.h"
+#include "ion/storage.h"
 #include <SDL.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -9,25 +9,24 @@
 
 namespace Ion {
 namespace Simulator {
-namespace StoreSprite {
+namespace StoreRecords {
 
 
 /*
- * Sprites are saved as follow:
- * |name size| pixels length| name + pixels|
+ * Files are saved as follow:
+ * |Total length| name + extension(ending in /0) + buffer|
  *
- * Sprites data is:
- * |checksum| all sprites|
+ * records.dat is as follow:
+ * |checksum| all files|
+ *
  */
-static constexpr const char * k_extension = "spr";
-static constexpr const char * k_unnamedSprite = ".spr";
 
 static std::string filePath() {
   char * prefPath = SDL_GetPrefPath("io.github.upsilon", "upsilon-simulator");
   if (prefPath == nullptr) {
     return std::string();
   }
-  std::string path = std::string(prefPath) + "sprite.dat";
+  std::string path = std::string(prefPath) + "records.dat";
   SDL_free(prefPath);
   return path;
 }
@@ -45,12 +44,12 @@ static void append(std::vector<uint8_t>* content, const void* data, size_t size)
   content->insert(content->end(), bytes, bytes + size);
 }
 
-void loadSprite() {
+void loadRecords() {
   std::string path = filePath();
   if (path.empty()) {
     return;
   }
-  printf("Loading from %s\n", path.c_str());
+  printf("Loading records from %s\n", path.c_str());
 
   //Read all the data
   SDL_RWops * file = SDL_RWFromFile(path.c_str(), "rb");
@@ -76,49 +75,53 @@ void loadSprite() {
   }
 
   size_t i = sizeof(checksum);
-  uint16_t sizes[2];
-  while (content.size() - i >= sizeof(sizes)) {
-    memcpy(sizes, content.data() + i, sizeof(sizes));
-    i += sizeof(sizes);
-    if (sizes[0] == 0 || content.size() - i < static_cast<size_t>(sizes[0]) + sizes[1]) {
+  uint16_t size;
+  while (content.size() - i >= sizeof(size)) {
+    memcpy(&size, content.data() + i, sizeof(size));
+    i += sizeof(size);
+    if (size == 0 || content.size() - i < size) {
       return;
     }
     const char* name = reinterpret_cast<const char *>(content.data() + i);
-    if (name[sizes[0] - 1] != 0) {
+    const void* nameEnd = memchr(name, 0, size);
+    if (nameEnd == nullptr) {
       return;
     }
-    Ion::Storage::sharedStorage()->createRecordWithFullName(name, content.data() + i + sizes[0], sizes[1], true);
-    i += sizes[0] + sizes[1];
+    size_t nameSize = static_cast<const char *>(nameEnd) - name + 1;
+    Ion::Storage::sharedStorage()->createRecordWithFullName(name, content.data() + i + nameSize, size - nameSize, true);
+    i += size;
   }
 }
 
-void saveSprite() {
+void saveRecords() {
   std::string path = filePath();
   if (path.empty()) {
     return;
   }
-  printf("Saving to %s\n", path.c_str());
+  printf("Saving records to %s\n", path.c_str());
 
   Ion::Storage* storage = Ion::Storage::sharedStorage();
 
   uint64_t checksum = 0;
   std::vector<uint8_t> content(sizeof(checksum));
 
-  int numberOfSprites = storage->numberOfRecordsWithExtension(k_extension);
+  int numberOfSprites = storage->numberOfRecords();
   for (int i = 0; i < numberOfSprites; i++) {
-    Ion::Storage::Record record = storage->recordWithExtensionAtIndex(k_extension, i);
+    Ion::Storage::Record record = storage->recordAtIndex(i);
     if (record.isNull()) {
       continue;
     }
     const char* name = record.fullName();
-    if (strcmp(name, k_unnamedSprite) == 0) {
+    Ion::Storage::Record::Data data = record.value();
+    size_t nameSize = strlen(name) + 1;
+    size_t totalSize = nameSize + data.size;
+    if (totalSize > UINT16_MAX) {
       continue;
     }
-    Ion::Storage::Record::Data data = record.value();
-    uint16_t sizes[2] = {static_cast<uint16_t>(strlen(name) + 1), static_cast<uint16_t>(data.size)};
-    append(&content, sizes, sizeof(sizes));
-    append(&content, name, sizes[0]);
-    append(&content, data.buffer, sizes[1]);
+    uint16_t size = static_cast<uint16_t>(totalSize);
+    append(&content, &size, sizeof(size));
+    append(&content, name, nameSize);
+    append(&content, data.buffer, data.size);
   }
 
   checksum = computeChecksum(content.data() + sizeof(checksum), content.size() - sizeof(checksum));
