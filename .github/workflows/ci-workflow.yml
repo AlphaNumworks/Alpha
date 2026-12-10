@@ -252,7 +252,7 @@ jobs:
           name: epsilon-binpack-n0115-bootloader.tgz
           path: output/release/device/n0115-bootloader/binpack-n0115-bootloader.tgz
   publish-binaries:
-    if: ${{ github.event_name == 'push' && (github.ref_name == 'alpha-dev' || github.ref_name == 'alpha-master') && github.repository == 'AlphaNumworks/Alpha' }}
+    if: ${{ !cancelled() && github.event_name == 'push' && (github.ref_name == 'alpha-dev' || github.ref_name == 'alpha-master') && github.repository == 'AlphaNumworks/Alpha' }}
     needs: [n0100, n0110, n0110-bootloader, n0115-bootloader]
     runs-on: ubuntu-latest
     concurrency: publish-binaries-${{ github.ref_name }}
@@ -271,7 +271,7 @@ jobs:
       # NOTE: [release/dev]->[n0100/n0110/n0115]->[bootloader/slots/firmware/flasher]
       - name: Sort binaries
         run: |
-          rm -rf "binaries/$CHANNEL"
+          shopt -s nullglob
           for pack in artifacts/*/*.tgz; do
             variant=$(basename "$pack" .tgz); variant=${variant#binpack-}
             model=${variant%-bootloader}
@@ -282,8 +282,13 @@ jobs:
                 flasher.*) dir=flasher ;;
                 *) if [ "$variant" = "$model" ]; then dir=firmware; else dir=slots; fi ;;
               esac
-              mkdir -p "binaries/$CHANNEL/$model/$dir" && cp "$f" "binaries/$CHANNEL/$model/$dir/"
+              mkdir -p "out/$model/$dir" && cp "$f" "out/$model/$dir/"
             done
+          done
+          # Only replace folders rebuilt this run: a failed model keeps its previous binaries
+          for d in out/*/*; do
+            dst="binaries/$CHANNEL/${d#out/}"
+            rm -rf "$dst" && mkdir -p "$(dirname "$dst")" && cp -r "$d" "$dst"
           done
           find "binaries/$CHANNEL" -type f | sort
       - name: Push binaries
