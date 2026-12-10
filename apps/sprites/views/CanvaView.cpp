@@ -1,7 +1,12 @@
 #include "CanvaView.hpp"
 #include <apps/i18n.h>
 #include "kandinsky/color.h"
+#include "kandinsky/font.h"
+#include "kandinsky/point.h"
 #include "kandinsky/rect.h"
+extern "C" {
+#include "py/misc.h"
+}
 #include <escher/palette.h>
 
 namespace Sprites
@@ -52,8 +57,9 @@ namespace Sprites
             }
         }
 
+        ctx->drawString("prwv", KDPoint(k_previewOffsetX, k_previewOffsetY - 15), KDFont::ItalicSmallFont, KDColorBlack, Palette::GrayBright);
+        ctx->strokeRect(KDRect(k_previewOffsetX - 1, k_previewOffsetY - 1, k_previewNumberOfCells * k_previewCellSize + 2, k_previewNumberOfCells * k_previewCellSize + 2), KDColorBlack);
         // NOTE: Draw preview
-        // TODO: Mark as Dirty
         for (size_t y = 0; y < k_previewNumberOfCells; ++y) {
             for (size_t x = 0; x < k_previewNumberOfCells; ++x) {
                 uint8_t cuint = m_buff[y * k_numberOfPixels + x];
@@ -63,6 +69,15 @@ namespace Sprites
                 ctx->setPixel(KDPoint(x + k_previewOffsetX, y + k_previewOffsetY), toKDColor(cuint));
             }
         }
+
+        // NOTE: Draw x, y
+        VSTR_FIXED(str, 8);
+        vstr_printf(&str, "x: %02d", this->m_x);
+        ctx->drawString(vstr_null_terminated_str(&str), KDPoint(k_previewOffsetX + 80, k_previewOffsetY), KDFont::ItalicSmallFont, KDColorBlack, Palette::GrayBright);
+
+        vstr_reset(&str);
+        vstr_printf(&str, "y: %02d", this->m_y);
+        ctx->drawString(vstr_null_terminated_str(&str), KDPoint(k_previewOffsetX + 80, k_previewOffsetY + 15), KDFont::ItalicSmallFont, KDColorBlack, Palette::GrayBright);
 
         // for (Tool tool : k_tools) {
         //     const KDRect cell = toolCell(tool);
@@ -160,6 +175,9 @@ namespace Sprites
         if (m_y < 0) m_y = k_numberOfPixels - 1;
         else if (m_y >= k_numberOfPixels) m_y = 0;
         markRectAsDirty(cellAt(m_x, m_y));
+
+        // NOTE: Mark x:, y: texts as dirty -> 30 is random tho
+        markRectAsDirty(KDRect(k_previewOffsetX + 80, k_previewOffsetY, 40, 30));
     }
 
     void CanvaView::movePaletteByOffset(int offsetX, int offsetY)

@@ -21,8 +21,8 @@ namespace Sprites
 
             static constexpr int k_previewNumberOfCells = k_numberOfPixels;
             static constexpr int8_t k_previewCellSize   = 1;
-            static constexpr int k_previewOffsetX       = k_paletteOffsetX                           + 10;
-            static constexpr int k_previewOffsetY       = k_paletteNumberOfCells * k_paletteCellSize + 10;
+            static constexpr int k_previewOffsetX       = k_paletteOffsetX;
+            static constexpr int k_previewOffsetY       = k_paletteNumberOfCells * k_paletteCellSize + 15;
 
             static constexpr uint8_t k_paletteOrder[64] = {
                 16, 32, 48, 36, 37, 52, 53, 58,
