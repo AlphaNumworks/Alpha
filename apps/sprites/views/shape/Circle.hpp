@@ -4,7 +4,7 @@
 
 namespace Sprites
 {
-    // https://dev.to/sjmulder/circle-drawing-algorithm-in-c-4057
+    // https://github.com/AlphaNumworks/Alpha/blob/alpha-master/kandinsky/src/context_circle.cpp
     template <typename Plot>
     void plotCircle(KDPoint center, int radius, Plot plot)
     {
@@ -13,23 +13,26 @@ namespace Sprites
             return;
         }
 
-        const int radiusSquared = radius * radius;
+        int x = 0;
         int y = radius;
-        for (int x = 0; x < y; ++x) {
-            for (; y >= 0; --y) {
-                plot(center.translatedBy(KDPoint(x, y)));
-                plot(center.translatedBy(KDPoint(x, -y)));
-                plot(center.translatedBy(KDPoint(-x, y)));
-                plot(center.translatedBy(KDPoint(-x, -y)));
-                plot(center.translatedBy(KDPoint(y, x)));
-                plot(center.translatedBy(KDPoint(y, -x)));
-                plot(center.translatedBy(KDPoint(-y, x)));
-                plot(center.translatedBy(KDPoint(-y, -x)));
+        int midpointError = 1 - radius;
+        while (x <= y) {
+            plot(center.translatedBy(KDPoint(x, y)));
+            plot(center.translatedBy(KDPoint(x, -y)));
+            plot(center.translatedBy(KDPoint(-x, y)));
+            plot(center.translatedBy(KDPoint(-x, -y)));
+            plot(center.translatedBy(KDPoint(y, x)));
+            plot(center.translatedBy(KDPoint(y, -x)));
+            plot(center.translatedBy(KDPoint(-y, x)));
+            plot(center.translatedBy(KDPoint(-y, -x)));
 
-                if (x * x + (y - 1) * (y - 1) < radiusSquared) {
-                    break;
-                }
+            // not too big ahh
+            if (midpointError >= 0) {
+                --y;
+                midpointError -= 2 * y;
             }
+            ++x;
+            midpointError += 2 * x + 1;
         }
     }
 
