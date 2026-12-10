@@ -1,5 +1,6 @@
 #include "sprite_editor_controller.hpp"
 #include "apps/sprites/views/shape/Circle.hpp"
+#include <algorithm>
 #include <ion/keyboard.h>
 #include <string.h>
 
@@ -145,11 +146,15 @@ namespace Sprites
 
         const int stride = CanvaView::k_numberOfPixels;
         if (m_view.tool() == CanvaView::Tool::Circle) {
-            plotCircle(m_view.selectionStart(), m_view.circleRadius(), [&](KDPoint point) {
-                if (selection.contains(point)) {
-                    m_buff[point.y() * stride + point.x()] = m_actualColor;
-                }
-            });
+            if (filled) {
+                fillCircle(selection);
+            } else {
+                plotCircle(m_view.selectionStart(), m_view.circleRadius(), [&](KDPoint point) {
+                    if (selection.contains(point)) {
+                        m_buff[point.y() * stride + point.x()] = m_actualColor;
+                    }
+                });
+            }
         } else {
             // ok: fills; exe: outline only
             for (int y = selection.top(); y <= selection.bottom(); ++y) {
@@ -165,6 +170,25 @@ namespace Sprites
         // drop the selection
         m_view.cancelSelection();
         m_view.reloadCells(selection);
+    }
+
+    void SpriteEditorController::fillCircle(KDRect selection)
+    {
+        constexpr int stride = CanvaView::k_numberOfPixels;
+        const KDPoint center = m_view.selectionStart();
+        int halfWidths[stride] = {};
+        plotCircle(center, m_view.circleRadius(), [&](KDPoint point) {
+            const int y = point.y();
+            if (y >= selection.top() && y <= selection.bottom()) {
+                halfWidths[y] = std::max(halfWidths[y], point.x() - center.x());
+            }
+        });
+
+        for (int y = selection.top(); y <= selection.bottom(); ++y) {
+            const int left = std::max<int>(selection.left(), center.x() - halfWidths[y]);
+            const int right = std::min<int>(selection.right(), center.x() + halfWidths[y]);
+            memset(m_buff + y * stride + left, m_actualColor, right - left + 1);
+        }
     }
 
     void SpriteEditorController::save(void)

@@ -28,6 +28,7 @@ namespace Sprites
             void moveCursor(int x, int y);
             void paintPixel(uint8_t color);
             void selectShapePoint(bool filled);
+            void fillCircle(KDRect selection);
 
             CanvaView m_view;
             Sprite    m_sprite;
