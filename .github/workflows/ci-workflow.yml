@@ -291,6 +291,26 @@ jobs:
             rm -rf "$dst" && mkdir -p "$(dirname "$dst")" && cp -r "$d" "$dst"
           done
           find "binaries/$CHANNEL" -type f | sort
+      - name: Write manifest
+        working-directory: binaries/${{ env.CHANNEL }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          paths = {
+              'bootloader': 'bootloader/bootloader.bin',
+              'slotA': 'slots/epsilon.onboarding.A.bin',
+              'slotB': 'slots/epsilon.onboarding.B.bin',
+              'internal': 'firmware/epsilon.onboarding.en.internal.bin',
+          }
+          manifest = {'version': os.environ['GITHUB_SHA'][:7]}
+          for model in ('n0100', 'n0110', 'n0115'):
+              files = {role: f'{model}/{path}' for role, path in paths.items() if os.path.isfile(f'{model}/{path}')}
+              if files:
+                  manifest[model] = files
+          with open('manifest.json', 'w') as out:
+              json.dump(manifest, out, indent=2)
+          print(json.dumps(manifest, indent=2))
+          EOF
       - name: Push binaries
         run: |
           cd binaries
