@@ -18,7 +18,7 @@ namespace Sprites
     constexpr int k_toolCount      = sizeof(k_tools) / sizeof(k_tools[0]);
     constexpr int k_toolCellSize   = 30;
     constexpr int k_menuTop        = CanvaView::k_previewOffsetY
-        + CanvaView::k_previewNumberOfCells * CanvaView::k_previewCellSize + 4;
+        + CanvaView::k_previewNumberOfCells * CanvaView::k_previewCellSize + 20;
 
     constexpr uint8_t CanvaView::k_paletteOrder[64];
 
@@ -173,9 +173,13 @@ namespace Sprites
         else if (m_x >= k_numberOfPixels) m_x = 0;
         if (m_y < 0) m_y = k_numberOfPixels - 1;
         else if (m_y >= k_numberOfPixels) m_y = 0;
+
         // redraw the old outline too when the selection shrinks
         const KDRect newCursor = m_rectangleInProgress ? canvasRect(rectangleAtCursor()) : cellAt(m_x, m_y);
         markRectAsDirty(oldCursor.unionedWith(newCursor));
+
+        // NOTE: Mark x,y texts as dirty
+        markRectAsDirty(KDRect(k_previewOffsetX + 80, k_previewOffsetY, 40, 30));
     }
 
     void CanvaView::startRectangle()
