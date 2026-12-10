@@ -27,6 +27,7 @@ namespace Sprites
         private:
             void moveCursor(int x, int y);
             void paintPixel(uint8_t color);
+            void selectRectangleCorner();
 
             CanvaView m_view;
             Sprite    m_sprite;

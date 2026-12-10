@@ -1,7 +1,7 @@
 #include "CanvaView.hpp"
-#include <apps/i18n.h>
 #include "kandinsky/color.h"
 #include "kandinsky/rect.h"
+#include <algorithm>
 #include <escher/palette.h>
 
 namespace Sprites
@@ -11,9 +11,8 @@ namespace Sprites
     };
     constexpr int k_toolCount      = sizeof(k_tools) / sizeof(k_tools[0]);
     constexpr int k_toolCellSize   = 30;
-    constexpr int k_menuTop        = CanvaView::k_paletteNumberOfCells * CanvaView::k_paletteCellSize + 2;
-    constexpr int k_helpTop        = k_menuTop + k_toolCellSize + 1;
-    constexpr int k_helpLineHeight = 14;
+    constexpr int k_menuTop        = CanvaView::k_previewOffsetY
+        + CanvaView::k_previewNumberOfCells * CanvaView::k_previewCellSize + 4;
 
     constexpr uint8_t CanvaView::k_paletteOrder[64];
 
@@ -64,49 +63,41 @@ namespace Sprites
             }
         }
 
-        // for (Tool tool : k_tools) {
-        //     const KDRect cell = toolCell(tool);
-        //     const KDColor background = tool == m_tool ? Palette::Select : KDColorWhite;
-        //     const KDColor border = m_focus == Focus::Tools && tool == m_toolCursor ? KDColorBlack : Palette::GrayDark;
-        //     ctx->fillRect(cell, background);
-        //     ctx->strokeRect(cell, border);
-        //     if (m_focus == Focus::Tools && tool == m_toolCursor) {
-        //         ctx->strokeRect(KDRect(cell.x() + 1, cell.y() + 1, cell.width() - 2, cell.height() - 2), border);
-        //     }
+        for (Tool tool : k_tools) {
+            const KDRect cell = toolCell(tool);
+            const bool focused = m_focus == Focus::Tools && tool == m_toolCursor;
+            const KDColor border = focused ? KDColorBlack : Palette::GrayDark;
+            ctx->fillRect(cell, tool == m_tool ? Palette::Select : KDColorWhite);
+            ctx->strokeRect(cell, border);
+            if (focused) {
+                ctx->strokeRect(KDRect(cell.x() + 1, cell.y() + 1, cell.width() - 2, cell.height() - 2), border);
+            }
 
-        //     const KDCoordinate x = cell.x() + cell.width() / 2;
-        //     const KDCoordinate y = cell.y() + cell.height() / 2;
-        //     switch (tool) {
-        //         // Draw the tool icon
-        //         case Tool::Pix:
-        //             ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack); // pixel
-        //             break;
-        //         case Tool::Rect:
-        //             ctx->strokeRect(KDRect(x - 7, y - 5, 14, 10), KDColorBlack); // rectangle
-        //             break;
-        //         case Tool::Circle:
-        //             ctx->drawCircle(KDPoint(x, y), 6, KDColorBlack); // circle
-        //             break;
-        //     }
-        // }
+            const KDCoordinate x = cell.x() + cell.width() / 2;
+            const KDCoordinate y = cell.y() + cell.height() / 2;
+            switch (tool) {
+                case Tool::Pix:
+                    ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack);
+                    break;
+                case Tool::Rect:
+                    ctx->strokeRect(KDRect(x - 7, y - 5, 14, 10), KDColorBlack);
+                    break;
+                case Tool::Circle:
+                    ctx->drawCircle(KDPoint(x, y), 6, KDColorBlack);
+                    break;
+            }
+        }
 
-        // auto drawHelp = [ctx](I18n::Message message, int line) {
-        //     ctx->drawString(
-        //         I18n::translate(message),
-        //         KDPoint(k_paletteOffsetX, k_helpTop + line * k_helpLineHeight),
-        //         KDFont::SmallFont,
-        //         Palette::GrayDark,
-        //         Palette::GrayBright
-        //     );
-        // };
-        // drawHelp(I18n::Message::SpritesToolBox, 0);
-        // if (m_focus != Focus::Canvas) {
-        //     drawHelp(I18n::Message::Ok, 1);
-        // } else if (m_tool == Tool::Pix) {
-        //     drawHelp(I18n::Message::SpritesOkExe, 1);
-        //     drawHelp(I18n::Message::SpritesBackspace, 2);
-        // }
-        // drawHelp(I18n::Message::SpritesBack, 3);
+        if (m_rectangleInProgress) {
+            const KDRect preview = canvasRect(rectangleAtCursor());
+            ctx->strokeRect(preview, KDColorBlack);
+            ctx->strokeRect(KDRect(preview.x() + 1, preview.y() + 1, preview.width() - 2, preview.height() - 2), KDColorWhite);
+            const KDRect anchor = cellAt(m_rectangleStart.x(), m_rectangleStart.y());
+            const KDCoordinate x = anchor.x() + anchor.width() / 2;
+            const KDCoordinate y = anchor.y() + anchor.height() / 2;
+            ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack);
+            ctx->fillRect(KDRect(x - 2, y - 2, 4, 4), KDColorWhite);
+        }
 
         if (m_focus != Focus::Tools) {
             const KDRect cursor = m_focus == Focus::Canvas ? cellAt(m_x, m_y) : paletteAt(m_px, m_py);
@@ -117,6 +108,9 @@ namespace Sprites
 
     void CanvaView::setFocus(Focus focus)
     {
+        if (focus != Focus::Canvas) {
+            m_rectangleInProgress = false;
+        }
         m_focus = focus;
         if (focus == Focus::Tools) {
             m_toolCursor = m_tool;
@@ -152,14 +146,58 @@ namespace Sprites
 
     void CanvaView::moveCursorByOffset(int offsetX, int offsetY)
     {
-        markRectAsDirty(cellAt(m_x, m_y));
+        const KDRect oldCursor = m_rectangleInProgress ? canvasRect(rectangleAtCursor()) : cellAt(m_x, m_y);
         m_x += offsetX;
         m_y += offsetY;
         if (m_x < 0) m_x = k_numberOfPixels - 1;
         else if (m_x >= k_numberOfPixels) m_x = 0;
         if (m_y < 0) m_y = k_numberOfPixels - 1;
         else if (m_y >= k_numberOfPixels) m_y = 0;
+        const KDRect newCursor = m_rectangleInProgress ? canvasRect(rectangleAtCursor()) : cellAt(m_x, m_y);
+        markRectAsDirty(oldCursor.unionedWith(newCursor));
+    }
+
+    void CanvaView::startRectangle()
+    {
+        m_rectangleStart = KDPoint(m_x, m_y);
+        m_rectangleInProgress = true;
         markRectAsDirty(cellAt(m_x, m_y));
+    }
+
+    bool CanvaView::cancelRectangle()
+    {
+        if (!m_rectangleInProgress) {
+            return false;
+        }
+        markRectAsDirty(canvasRect(rectangleAtCursor()));
+        m_rectangleInProgress = false;
+        return true;
+    }
+
+    KDRect CanvaView::rectangleAtCursor() const
+    {
+        if (!m_rectangleInProgress) {
+            return KDRectZero;
+        }
+        const int x = m_rectangleStart.x();
+        const int y = m_rectangleStart.y();
+        const int left = std::min(x, m_x);
+        const int top = std::min(y, m_y);
+        return KDRect(left, top, std::max(x, m_x) - left + 1, std::max(y, m_y) - top + 1);
+    }
+
+    KDRect CanvaView::canvasRect(KDRect cells) const
+    {
+        return KDRect(cells.x() * m_pixelCellSize, cells.y() * m_pixelCellSize,
+                      cells.width() * m_pixelCellSize, cells.height() * m_pixelCellSize);
+    }
+
+    void CanvaView::reloadCells(KDRect cells)
+    {
+        markRectAsDirty(canvasRect(cells));
+        markRectAsDirty(KDRect(k_previewOffsetX + cells.x() * k_previewCellSize,
+                               k_previewOffsetY + cells.y() * k_previewCellSize,
+                               cells.width() * k_previewCellSize, cells.height() * k_previewCellSize));
     }
 
     void CanvaView::movePaletteByOffset(int offsetX, int offsetY)
