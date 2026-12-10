@@ -19,6 +19,7 @@ namespace Sprites
         m_sprite = sprite;
         Sprite::Data d = sprite.value();
         memcpy(m_buff, d.buffer, d.size);
+        m_view.cancelRectangle();
     }
 
     const char * SpriteEditorController::title()
@@ -30,6 +31,10 @@ namespace Sprites
     {
         using Focus = CanvaView::Focus;
         if (evt == Ion::Events::Back) {
+            // cancel the first point befre leaving the editor
+            if (m_view.cancelRectangle()) {
+                return true;
+            }
             save();
             return false;
         }
@@ -40,7 +45,12 @@ namespace Sprites
         if (evt == Ion::Events::OK || evt == Ion::Events::EXE) {
             switch (m_view.focus()) {
                 case Focus::Canvas:
-                    paintPixel(m_actualColor);
+                    if (m_view.tool() == CanvaView::Tool::Rect) {
+                        // ok: fills; exe: outline only
+                        selectRectangleCorner(evt == Ion::Events::OK);
+                    } else {
+                        paintPixel(m_actualColor);
+                    }
                     break;
                 case Focus::Palette:
                     m_actualColor = m_view.color();
@@ -53,11 +63,10 @@ namespace Sprites
             return true;
         }
         if (evt == Ion::Events::Backspace) {
-            if (m_view.focus() == Focus::Canvas) {
+            if (m_view.focus() == Focus::Canvas && !m_view.cancelRectangle()) {
                 paintPixel(CanvaView::k_alphaColor);
-                return true;
             }
-            return false;
+            return m_view.focus() == Focus::Canvas;
         }
         if (evt == Ion::Events::Down) {
             this->moveCursor(0, 1);
@@ -123,6 +132,30 @@ namespace Sprites
         }
         m_buff[m_view.cursorY() * CanvaView::k_numberOfPixels + m_view.cursorX()] = color;
         m_view.reloadOnCursor();
+    }
+
+    void SpriteEditorController::selectRectangleCorner(bool filled)
+    {
+        const KDRect rectangle = m_view.rectangleAtCursor();
+        if (rectangle.isEmpty()) {
+            // start the rectangle selection if it wasn't started yet
+            m_view.startRectangle();
+            return;
+        }
+
+        const int stride = CanvaView::k_numberOfPixels;
+        for (int y = rectangle.top(); y <= rectangle.bottom(); ++y) {
+            uint8_t * row = m_buff + y * stride;
+            if (filled || y == rectangle.top() || y == rectangle.bottom()) {
+                memset(row + rectangle.left(), m_actualColor, rectangle.width());
+            } else {
+                row[rectangle.left()] = m_actualColor;
+                row[rectangle.right()] = m_actualColor;
+            }
+        }
+        // dropthe selection 
+        m_view.cancelRectangle();
+        m_view.reloadCells(rectangle);
     }
 
     void SpriteEditorController::save(void)

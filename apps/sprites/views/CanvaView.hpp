@@ -59,10 +59,12 @@ namespace Sprites
             int cursorX(void) const { return m_x; }
             int cursorY(void) const { return m_y; }
 
-            void reloadOnCursor(void) {
-                markRectAsDirty(cellAt(m_x, m_y));
-                markRectAsDirty(KDRect(k_previewOffsetX + m_x, k_previewOffsetY + m_y, k_previewCellSize, k_previewCellSize));
-            }
+            void startRectangle();
+            bool cancelRectangle();
+            KDRect rectangleAtCursor() const;
+
+            void reloadOnCursor() { reloadCells(KDRect(m_x, m_y, 1, 1)); }
+            void reloadCells(KDRect cells);
 
             void movePaletteByOffset(int offX, int offY);
 
@@ -76,6 +78,7 @@ namespace Sprites
 
         private:
             KDRect toolCell(Tool tool) const;
+            KDRect canvasRect(KDRect cells) const;
 
             // NOTE: Given by controlleeer
             const uint8_t * m_buff;
@@ -86,6 +89,8 @@ namespace Sprites
             Focus m_focus{Focus::Canvas};
             Tool m_tool{Tool::Pix};
             Tool m_toolCursor{Tool::Pix};
+            KDPoint m_rectangleStart{0, 0};
+            bool m_rectangleInProgress{false};
             int  m_pixelCellSize = 12;
     };
 
