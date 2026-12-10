@@ -9,7 +9,7 @@ namespace Sprites
     {
         public:
             enum class Focus { Canvas, Palette, Tools }; // liste every focus
-            enum class Tool  { Pix, Rect, Circle };
+            enum class Tool  { Pix, Rect, Circle };      // list every tool
 
             static constexpr int k_numberOfPixels = 16;
             // static constexpr int k_cellSize  = 12; // (222px // 16)

@@ -44,14 +44,14 @@ namespace Sprites
             }
         }
 
-        // NOTE: Draw palette
+        // palette
         for (size_t y = 0; y < k_paletteNumberOfCells; ++y) {
             for (size_t x = 0; x < k_paletteNumberOfCells; ++x) {
                 ctx->fillRect(paletteAt(x, y), toKDColor((k_paletteOrder[y * k_paletteNumberOfCells + x] << 2) | 3));
             }
         }
 
-        // NOTE: Draw preview
+        // preview
         // TODO: Mark as Dirty
         for (size_t y = 0; y < k_previewNumberOfCells; ++y) {
             for (size_t x = 0; x < k_previewNumberOfCells; ++x) {
@@ -63,6 +63,7 @@ namespace Sprites
             }
         }
 
+        // toolboxs
         for (Tool tool : k_tools) {
             const KDRect cell = toolCell(tool);
             const bool focused = m_focus == Focus::Tools && tool == m_toolCursor;
@@ -77,21 +78,24 @@ namespace Sprites
             const KDCoordinate y = cell.y() + cell.height() / 2;
             switch (tool) {
                 case Tool::Pix:
-                    ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack);
+                    ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack); // pixel
                     break;
                 case Tool::Rect:
-                    ctx->strokeRect(KDRect(x - 7, y - 5, 14, 10), KDColorBlack);
+                    ctx->strokeRect(KDRect(x - 7, y - 5, 14, 10), KDColorBlack); // rectangle
                     break;
                 case Tool::Circle:
-                    ctx->drawCircle(KDPoint(x, y), 6, KDColorBlack);
+                    ctx->drawCircle(KDPoint(x, y), 6, KDColorBlack); // circle
                     break;
             }
         }
 
+        // selection preview
         if (m_rectangleInProgress) {
             const KDRect preview = canvasRect(rectangleAtCursor());
             ctx->strokeRect(preview, KDColorBlack);
             ctx->strokeRect(KDRect(preview.x() + 1, preview.y() + 1, preview.width() - 2, preview.height() - 2), KDColorWhite);
+
+            // NOTE: Keep the first corner visible while the cursor moves
             const KDRect anchor = cellAt(m_rectangleStart.x(), m_rectangleStart.y());
             const KDCoordinate x = anchor.x() + anchor.width() / 2;
             const KDCoordinate y = anchor.y() + anchor.height() / 2;
@@ -153,6 +157,7 @@ namespace Sprites
         else if (m_x >= k_numberOfPixels) m_x = 0;
         if (m_y < 0) m_y = k_numberOfPixels - 1;
         else if (m_y >= k_numberOfPixels) m_y = 0;
+        // redraw the old outline too when the selection shrinks
         const KDRect newCursor = m_rectangleInProgress ? canvasRect(rectangleAtCursor()) : cellAt(m_x, m_y);
         markRectAsDirty(oldCursor.unionedWith(newCursor));
     }

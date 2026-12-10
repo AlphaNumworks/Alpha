@@ -31,6 +31,7 @@ namespace Sprites
     {
         using Focus = CanvaView::Focus;
         if (evt == Ion::Events::Back) {
+            // cancel the first point befre leaving the editor
             if (m_view.cancelRectangle()) {
                 return true;
             }
@@ -45,7 +46,8 @@ namespace Sprites
             switch (m_view.focus()) {
                 case Focus::Canvas:
                     if (m_view.tool() == CanvaView::Tool::Rect) {
-                        selectRectangleCorner();
+                        // ok: fills; exe: outline only
+                        selectRectangleCorner(evt == Ion::Events::OK);
                     } else {
                         paintPixel(m_actualColor);
                     }
@@ -132,10 +134,11 @@ namespace Sprites
         m_view.reloadOnCursor();
     }
 
-    void SpriteEditorController::selectRectangleCorner()
+    void SpriteEditorController::selectRectangleCorner(bool filled)
     {
         const KDRect rectangle = m_view.rectangleAtCursor();
         if (rectangle.isEmpty()) {
+            // start the rectangle selection if it wasn't started yet
             m_view.startRectangle();
             return;
         }
@@ -143,13 +146,14 @@ namespace Sprites
         const int stride = CanvaView::k_numberOfPixels;
         for (int y = rectangle.top(); y <= rectangle.bottom(); ++y) {
             uint8_t * row = m_buff + y * stride;
-            if (y == rectangle.top() || y == rectangle.bottom()) {
+            if (filled || y == rectangle.top() || y == rectangle.bottom()) {
                 memset(row + rectangle.left(), m_actualColor, rectangle.width());
             } else {
                 row[rectangle.left()] = m_actualColor;
                 row[rectangle.right()] = m_actualColor;
             }
         }
+        // dropthe selection 
         m_view.cancelRectangle();
         m_view.reloadCells(rectangle);
     }
