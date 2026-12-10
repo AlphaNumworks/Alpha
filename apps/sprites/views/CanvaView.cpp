@@ -1,4 +1,5 @@
 #include "CanvaView.hpp"
+#include "shape/Circle.hpp"
 #include "kandinsky/color.h"
 #include "kandinsky/font.h"
 #include "kandinsky/point.h"
@@ -106,13 +107,24 @@ namespace Sprites
         }
 
         // selection preview
-        if (m_rectangleInProgress) {
-            const KDRect preview = canvasRect(rectangleAtCursor());
-            ctx->strokeRect(preview, KDColorBlack);
-            ctx->strokeRect(KDRect(preview.x() + 1, preview.y() + 1, preview.width() - 2, preview.height() - 2), KDColorWhite);
+        if (m_selectionInProgress) {
+            const KDRect selection = selectionAtCursor();
+            if (m_tool == Tool::Circle) {
+                plotCircle(m_selectionStart, circleRadius(), [&](KDPoint point) {
+                    if (selection.contains(point)) {
+                        const KDRect cell = cellAt(point.x(), point.y());
+                        ctx->strokeRect(cell, KDColorBlack);
+                        ctx->strokeRect(KDRect(cell.x() + 1, cell.y() + 1, cell.width() - 2, cell.height() - 2), KDColorWhite);
+                    }
+                });
+            } else {
+                const KDRect preview = canvasRect(selection);
+                ctx->strokeRect(preview, KDColorBlack);
+                ctx->strokeRect(KDRect(preview.x() + 1, preview.y() + 1, preview.width() - 2, preview.height() - 2), KDColorWhite);
+            }
 
-            // NOTE: Keep the first corner visible while the cursor moves
-            const KDRect anchor = cellAt(m_rectangleStart.x(), m_rectangleStart.y());
+            // NOTE: Keep the starting point visible while the cursor moves
+            const KDRect anchor = cellAt(m_selectionStart.x(), m_selectionStart.y());
             const KDCoordinate x = anchor.x() + anchor.width() / 2;
             const KDCoordinate y = anchor.y() + anchor.height() / 2;
             ctx->fillRect(KDRect(x - 3, y - 3, 6, 6), KDColorBlack);
@@ -129,7 +141,7 @@ namespace Sprites
     void CanvaView::setFocus(Focus focus)
     {
         if (focus != Focus::Canvas) {
-            m_rectangleInProgress = false;
+            m_selectionInProgress = false;
         }
         m_focus = focus;
         if (focus == Focus::Tools) {
@@ -166,7 +178,7 @@ namespace Sprites
 
     void CanvaView::moveCursorByOffset(int offsetX, int offsetY)
     {
-        const KDRect oldCursor = m_rectangleInProgress ? canvasRect(rectangleAtCursor()) : cellAt(m_x, m_y);
+        const KDRect oldCursor = m_selectionInProgress ? canvasRect(selectionAtCursor()) : cellAt(m_x, m_y);
         m_x += offsetX;
         m_y += offsetY;
         if (m_x < 0) m_x = k_numberOfPixels - 1;
@@ -175,43 +187,60 @@ namespace Sprites
         else if (m_y >= k_numberOfPixels) m_y = 0;
 
         // redraw the old outline too when the selection shrinks
-        const KDRect newCursor = m_rectangleInProgress ? canvasRect(rectangleAtCursor()) : cellAt(m_x, m_y);
+        const KDRect newCursor = m_selectionInProgress ? canvasRect(selectionAtCursor()) : cellAt(m_x, m_y);
         markRectAsDirty(oldCursor.unionedWith(newCursor));
 
         // NOTE: Mark x,y texts as dirty
         markRectAsDirty(KDRect(k_previewOffsetX + 80, k_previewOffsetY, 40, 30));
     }
 
-    void CanvaView::startRectangle()
+    void CanvaView::startSelection()
     {
-        m_rectangleStart = KDPoint(m_x, m_y);
-        m_rectangleInProgress = true;
+        m_selectionStart = KDPoint(m_x, m_y);
+        m_selectionInProgress = true;
         markRectAsDirty(cellAt(m_x, m_y));
 
         // NOTE: Mark x:, y: texts as dirty -> 30 is random tho
         markRectAsDirty(KDRect(k_previewOffsetX + 80, k_previewOffsetY, 40, 30));
     }
 
-    bool CanvaView::cancelRectangle()
+    bool CanvaView::cancelSelection()
     {
-        if (!m_rectangleInProgress) {
+        if (!m_selectionInProgress) {
             return false;
         }
-        markRectAsDirty(canvasRect(rectangleAtCursor()));
-        m_rectangleInProgress = false;
+        markRectAsDirty(canvasRect(selectionAtCursor()));
+        m_selectionInProgress = false;
         return true;
     }
 
-    KDRect CanvaView::rectangleAtCursor() const
+    KDRect CanvaView::selectionAtCursor() const
     {
-        if (!m_rectangleInProgress) {
+        if (!m_selectionInProgress) {
             return KDRectZero;
         }
-        const int x = m_rectangleStart.x();
-        const int y = m_rectangleStart.y();
+        const int x = m_selectionStart.x();
+        const int y = m_selectionStart.y();
+        if (m_tool == Tool::Circle) {
+            const int radius = circleRadius();
+            const int diameter = 2 * radius + 1;
+            const KDRect circleBounds(x - radius, y - radius, diameter, diameter);
+            return circleBounds.intersectedWith(KDRect(0, 0, k_numberOfPixels, k_numberOfPixels));
+        }
         const int left = std::min(x, m_x);
         const int top = std::min(y, m_y);
         return KDRect(left, top, std::max(x, m_x) - left + 1, std::max(y, m_y) - top + 1);
+    }
+
+    int CanvaView::circleRadius() const
+    {
+        const int distanceSquared = m_selectionStart.squareDistanceTo(KDPoint(m_x, m_y));
+        int radius = 0;
+        // Round the distance to the nearest pixel without floating-point math.
+        while (radius * (radius + 1) < distanceSquared) {
+            ++radius;
+        }
+        return radius;
     }
 
     KDRect CanvaView::canvasRect(KDRect cells) const

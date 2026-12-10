@@ -59,9 +59,11 @@ namespace Sprites
             int cursorX(void) const { return m_x; }
             int cursorY(void) const { return m_y; }
 
-            void startRectangle();
-            bool cancelRectangle();
-            KDRect rectangleAtCursor() const;
+            void startSelection();
+            bool cancelSelection();
+            KDRect selectionAtCursor() const;
+            KDPoint selectionStart() const { return m_selectionStart; }
+            int circleRadius() const;
 
             void reloadOnCursor() { reloadCells(KDRect(m_x, m_y, 1, 1)); }
             void reloadCells(KDRect cells);
@@ -89,8 +91,8 @@ namespace Sprites
             Focus m_focus{Focus::Canvas};
             Tool m_tool{Tool::Pix};
             Tool m_toolCursor{Tool::Pix};
-            KDPoint m_rectangleStart{0, 0};
-            bool m_rectangleInProgress{false};
+            KDPoint m_selectionStart{0, 0};
+            bool m_selectionInProgress{false};
             int  m_pixelCellSize = 12;
     };
 

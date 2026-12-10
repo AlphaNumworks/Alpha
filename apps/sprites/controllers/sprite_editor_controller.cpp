@@ -1,4 +1,5 @@
 #include "sprite_editor_controller.hpp"
+#include "apps/sprites/views/shape/Circle.hpp"
 #include <ion/keyboard.h>
 #include <string.h>
 
@@ -19,7 +20,7 @@ namespace Sprites
         m_sprite = sprite;
         Sprite::Data d = sprite.value();
         memcpy(m_buff, d.buffer, d.size);
-        m_view.cancelRectangle();
+        m_view.cancelSelection();
     }
 
     const char * SpriteEditorController::title()
@@ -31,8 +32,8 @@ namespace Sprites
     {
         using Focus = CanvaView::Focus;
         if (evt == Ion::Events::Back) {
-            // cancel the first point befre leaving the editor
-            if (m_view.cancelRectangle()) {
+            // cancel the first point before leaving the editor
+            if (m_view.cancelSelection()) {
                 return true;
             }
             save();
@@ -45,11 +46,10 @@ namespace Sprites
         if (evt == Ion::Events::OK || evt == Ion::Events::EXE) {
             switch (m_view.focus()) {
                 case Focus::Canvas:
-                    if (m_view.tool() == CanvaView::Tool::Rect) {
-                        // ok: fills; exe: outline only
-                        selectRectangleCorner(evt == Ion::Events::OK);
-                    } else {
+                    if (m_view.tool() == CanvaView::Tool::Pix) {
                         paintPixel(m_actualColor);
+                    } else {
+                        selectShapePoint(evt == Ion::Events::OK);
                     }
                     break;
                 case Focus::Palette:
@@ -63,7 +63,7 @@ namespace Sprites
             return true;
         }
         if (evt == Ion::Events::Backspace) {
-            if (m_view.focus() == Focus::Canvas && !m_view.cancelRectangle()) {
+            if (m_view.focus() == Focus::Canvas && !m_view.cancelSelection()) {
                 paintPixel(CanvaView::k_alphaColor);
             }
             return m_view.focus() == Focus::Canvas;
@@ -134,28 +134,37 @@ namespace Sprites
         m_view.reloadOnCursor();
     }
 
-    void SpriteEditorController::selectRectangleCorner(bool filled)
+    void SpriteEditorController::selectShapePoint(bool filled)
     {
-        const KDRect rectangle = m_view.rectangleAtCursor();
-        if (rectangle.isEmpty()) {
-            // start the rectangle selection if it wasn't started yet
-            m_view.startRectangle();
+        const KDRect selection = m_view.selectionAtCursor();
+        if (selection.isEmpty()) {
+            // start the selection if it wasn't started yet
+            m_view.startSelection();
             return;
         }
 
         const int stride = CanvaView::k_numberOfPixels;
-        for (int y = rectangle.top(); y <= rectangle.bottom(); ++y) {
-            uint8_t * row = m_buff + y * stride;
-            if (filled || y == rectangle.top() || y == rectangle.bottom()) {
-                memset(row + rectangle.left(), m_actualColor, rectangle.width());
-            } else {
-                row[rectangle.left()] = m_actualColor;
-                row[rectangle.right()] = m_actualColor;
+        if (m_view.tool() == CanvaView::Tool::Circle) {
+            plotCircle(m_view.selectionStart(), m_view.circleRadius(), [&](KDPoint point) {
+                if (selection.contains(point)) {
+                    m_buff[point.y() * stride + point.x()] = m_actualColor;
+                }
+            });
+        } else {
+            // ok: fills; exe: outline only
+            for (int y = selection.top(); y <= selection.bottom(); ++y) {
+                uint8_t * row = m_buff + y * stride;
+                if (filled || y == selection.top() || y == selection.bottom()) {
+                    memset(row + selection.left(), m_actualColor, selection.width());
+                } else {
+                    row[selection.left()] = m_actualColor;
+                    row[selection.right()] = m_actualColor;
+                }
             }
         }
-        // dropthe selection 
-        m_view.cancelRectangle();
-        m_view.reloadCells(rectangle);
+        // drop the selection
+        m_view.cancelSelection();
+        m_view.reloadCells(selection);
     }
 
     void SpriteEditorController::save(void)
