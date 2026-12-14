@@ -8,13 +8,21 @@ namespace Sprites
     class CanvaView : public View
     {
         public:
-            static constexpr int k_pixelSize = 16;
-            static constexpr int k_cellSize  = 12; // (222px // 16)
+            enum class Focus { Canvas, Palette, Tools }; // liste every focus
+            enum class Tool  { Pix, Rect, Circle };      // list every tool
+
+            static constexpr int k_numberOfPixels = 16;
+            // static constexpr int k_cellSize  = 12; // (222px // 16)
 
             // NOTE: 8x8 = 64
             static constexpr int k_paletteNumberOfCells = 8;
             static constexpr int k_paletteOffsetX       = 200;
             static constexpr int k_paletteCellSize      = 14;
+
+            static constexpr int k_previewNumberOfCells = k_numberOfPixels;
+            static constexpr int8_t k_previewCellSize   = 1;
+            static constexpr int k_previewOffsetX       = k_paletteOffsetX;
+            static constexpr int k_previewOffsetY       = k_paletteNumberOfCells * k_paletteCellSize + 15;
 
             static constexpr uint8_t k_paletteOrder[64] = {
                 16, 32, 48, 36, 37, 52, 53, 58,
@@ -38,16 +46,27 @@ namespace Sprites
 
             void drawRect(KDContext * ctx, KDRect rect) const override;
 
+            Focus focus() const { return m_focus; } // get the current focus
+            void setFocus(Focus focus); // set the current focus
+            Tool tool() const { return m_tool; } // get the current tool
+            void moveToolCursor(int offsetX);
+            void selectTool();
+
             void moveCursorByOffset(int offsetX, int offsetY);
 
-            KDRect cellAt(int x, int y) const;
+            KDRect cellAt(int x, int y, int offsetX = 0, int offsetY = 0) const;
 
             int cursorX(void) const { return m_x; }
             int cursorY(void) const { return m_y; }
 
-            void reloadOnCursor(void) {
-                markRectAsDirty(cellAt(m_x, m_y));
-            }
+            void startSelection();
+            bool cancelSelection();
+            KDRect selectionAtCursor() const;
+            KDPoint selectionStart() const { return m_selectionStart; }
+            int circleRadius() const;
+
+            void reloadOnCursor() { reloadCells(KDRect(m_x, m_y, 1, 1)); }
+            void reloadCells(KDRect cells);
 
             void movePaletteByOffset(int offX, int offY);
 
@@ -60,12 +79,21 @@ namespace Sprites
             uint8_t color() const { return (k_paletteOrder[m_py * k_paletteNumberOfCells + m_px] << 2) | 3; };
 
         private:
+            KDRect toolCell(Tool tool) const;
+            KDRect canvasRect(KDRect cells) const;
 
             // NOTE: Given by controlleeer
             const uint8_t * m_buff;
             int m_x{0}, m_y{0};
             // NOTE: vvv Palette cursor !!
             int m_px{0}, m_py{0};
+
+            Focus m_focus{Focus::Canvas};
+            Tool m_tool{Tool::Pix};
+            Tool m_toolCursor{Tool::Pix};
+            KDPoint m_selectionStart{0, 0};
+            bool m_selectionInProgress{false};
+            int  m_pixelCellSize = 12;
     };
 
 }

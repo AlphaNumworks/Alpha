@@ -16,6 +16,7 @@ app_sprites_src = $(addprefix apps/sprites/,\
 	store/sprite_store.cpp \
 	\
 	views/CanvaView.cpp \
+	views/shape/Rect.cpp \
 )
 
 apps_src += $(app_sprites_src)
