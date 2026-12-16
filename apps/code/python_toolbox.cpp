@@ -533,6 +533,12 @@ const ToolboxMessageTree AlphaKeyboardModuleChildren[] = {
   ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaKeyboardUpdate, I18n::Message::PythonAlphaKeyboardUpdate, false, I18n::Message::PythonCommandAlphaKeyboardUpdateWithoutArg),
 };
 
+const ToolboxMessageTree AlphaSpritesModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaDrawSprite, I18n::Message::PythonAlphaDrawSprite),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaDrawSprites, I18n::Message::PythonAlphaDrawSprites),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaListSprites, I18n::Message::PythonAlphaListSprites, false),
+};
+
 const ToolboxMessageTree AlphaModuleChildren[] = {
   ToolboxMessageTree::Leaf(I18n::Message::PythonCommandImportAlpha, I18n::Message::PythonImportAlpha, false),
   ToolboxMessageTree::Node(I18n::Message::AlphaAppModule, AlphaAppModuleChildren),
@@ -541,6 +547,7 @@ const ToolboxMessageTree AlphaModuleChildren[] = {
   ToolboxMessageTree::Node(I18n::Message::AlphaEventBusModule, AlphaEventBusModuleChildren),
   ToolboxMessageTree::Node(I18n::Message::AlphaSceneManagerModule, AlphaSceneManagerModuleChildren),
   ToolboxMessageTree::Node(I18n::Message::AlphaKeyboardModule, AlphaKeyboardModuleChildren),
+  ToolboxMessageTree::Node(I18n::Message::AlphaSpritesModule, AlphaSpritesModuleChildren),
 };
 
 const ToolboxMessageTree modulesChildren[] = {
