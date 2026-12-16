@@ -1,7 +1,10 @@
 name: Continuous integration
-#on: [pull_request, push]
 on:
   push:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
   pull_request:
   workflow_dispatch:
     inputs:
