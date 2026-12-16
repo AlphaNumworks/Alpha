@@ -1,10 +1,13 @@
 name: Continuous integration
 on:
   push:
+    branches: ['**']
     paths-ignore:
       - '**.md'
       - 'docs/**'
       - '.gitignore'
+  release:
+    types: [released]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -255,12 +258,12 @@ jobs:
           name: epsilon-binpack-n0115-bootloader.tgz
           path: output/release/device/n0115-bootloader/binpack-n0115-bootloader.tgz
   publish-binaries:
-    if: ${{ !cancelled() && github.event_name == 'push' && (github.ref_name == 'alpha-dev' || github.ref_name == 'alpha-master') && github.repository == 'AlphaNumworks/Alpha' }}
+    if: ${{ !cancelled() && (github.event_name == 'release' || (github.event_name == 'push' && github.ref_name == 'alpha-dev')) && github.repository == 'AlphaNumworks/Alpha' }}
     needs: [n0100, n0110, n0110-bootloader, n0115-bootloader]
     runs-on: ubuntu-latest
     concurrency: publish-binaries-${{ github.ref_name }}
     env:
-      CHANNEL: ${{ github.ref_name == 'alpha-master' && 'release' || 'dev' }}
+      CHANNEL: ${{ github.event_name == 'release' && 'release' || 'dev' }}
     steps:
       - uses: actions/download-artifact@main
         with:
