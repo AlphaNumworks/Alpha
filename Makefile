@@ -28,7 +28,9 @@ ifeq (${MODEL}, n0100)
 endif
 
 ifeq ($(filter reader,$(apps_list)),)
-  HAS_READER := 1
+	ifneq (${MODEL}, n0100)
+		HAS_READER := 1
+	endif
 endif
 
 # Remove the external apps for the n0100
