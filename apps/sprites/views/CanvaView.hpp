@@ -8,21 +8,21 @@ namespace Sprites
     class CanvaView : public View
     {
         public:
-            enum class Focus { Canvas, Palette, Tools }; // liste every focus
-            enum class Tool  { Pix, Rect, Circle };      // list every tool
+            enum class Focus : uint8_t { Canvas, Palette, Tools }; // liste every focus
+            enum class Tool  : uint8_t { Pix, Rect, Circle };      // list every tool
 
-            static constexpr int k_numberOfPixels = 16;
+            static constexpr uint8_t k_numberOfPixels = 16;
             // static constexpr int k_cellSize  = 12; // (222px // 16)
 
             // NOTE: 8x8 = 64
-            static constexpr int k_paletteNumberOfCells = 8;
-            static constexpr int k_paletteOffsetX       = 200;
-            static constexpr int k_paletteCellSize      = 14;
+            static constexpr uint8_t k_paletteNumberOfCells = 8;
+            static constexpr int     k_paletteOffsetX       = 200;
+            static constexpr uint8_t k_paletteCellSize      = 14;
 
-            static constexpr int k_previewNumberOfCells = k_numberOfPixels;
-            static constexpr int8_t k_previewCellSize   = 1;
-            static constexpr int k_previewOffsetX       = k_paletteOffsetX;
-            static constexpr int k_previewOffsetY       = k_paletteNumberOfCells * k_paletteCellSize + 15;
+            static constexpr uint8_t k_previewNumberOfCells = k_numberOfPixels;
+            static constexpr uint8_t k_previewCellSize      = 1;
+            static constexpr int     k_previewOffsetX       = k_paletteOffsetX;
+            static constexpr int     k_previewOffsetY       = k_paletteNumberOfCells * k_paletteCellSize + 15;
 
             static constexpr uint8_t k_paletteOrder[64] = {
                 16, 32, 48, 36, 37, 52, 53, 58,
