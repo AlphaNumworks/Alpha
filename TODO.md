@@ -19,9 +19,9 @@
 - [X] Sprite python module to draw sprites in python
     - [X] Draw a sprite in python
     - [X] Manage alpha by blending new & old color
-    - [ ] List sprites ??
-    - [ ] Optimize the draw_sprite function
-    - [ ] Move sprites into alpha/ module
+    - [X] List sprites ??
+    - [X] Optimize the draw_sprite function
+    - [X] Move sprites into alpha/ module
 - [ ] Custom application order AND hideable applications
 - [ ] Files application
 - [ ] Calendar application
