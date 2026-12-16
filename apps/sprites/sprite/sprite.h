@@ -26,11 +26,11 @@ namespace Sprites
     class Sprite : public Ion::Storage::Record
     {
         private:
-            static constexpr int k_maxNumberOfDefaultSpriteNames  = 99;
-            static constexpr int k_defaultSpriteNameNumberMaxSize = 2;
+            static constexpr uint8_t k_maxNumberOfDefaultSpriteNames  = 99;
+            static constexpr uint8_t k_defaultSpriteNameNumberMaxSize = 2;
 
-            static constexpr size_t k_defaultSpriteWidth  = 16;
-            static constexpr size_t k_defaultSpriteHeight = 16;
+            static constexpr uint8_t k_defaultSpriteWidth  = 16;
+            static constexpr uint8_t k_defaultSpriteHeight = 16;
 
         public:
             // NOTE: 6 = strlen("sprite")
