@@ -5,6 +5,7 @@
 # Build
 /output/
 /build/artifacts/
+/binpacks/
 build/device/**/*.pyc
 /.vs/
 epsilon.elf
