@@ -35,6 +35,8 @@ Go to the [Upsilon website](https://getupsilon.web.app/) to the "Install" sectio
 If your calculator is recognized, contains a version of Epsilon lower than 16 and your browser accepts WebUSB, the page will suggest you to install Upsilon.
 Do not disconnect your calculator until the installation is complete.
 
+To install Alpha on an N0100, N0110 or N0115, use [Alpha's installer](https://alphanumworks.github.io/install/). If your N0110 or N0115 runs Epsilon 16 or higher, unlock it first with [Phi](https://phi.getomega.dev/).
+
 ### Manual
 
  *You can refer to this [website](https://www.numworks.com/resources/engineering/software/build/) for the first step if you get errors.*
@@ -369,6 +371,39 @@ make MODEL=n0110 OMEGA_USERNAME="" binpack -j$(nproc)
 
 to make binpack which you can flash to the calculator from [Ti-Planet's WebDFU](https://ti-planet.github.io/webdfu_numworks/n0110/). You'll find them at `output/release/device/bootloader/`. Binpacks are a great way to share a custom build of Upsilon to friends.
 </details>
+
+</details>
+
+
+<details>
+
+<summary><b>Model n0115</b></summary>
+
+The N0115 is only supported through the bootloader, with the same two "slots" as the N0110.
+
+Your calculator must be unlocked (with [Phi 2](https://phi.getomega.dev/), which uses the slothax exploit on the N0115) and must already have Alpha's or [Upsilon](https://getupsilon.web.app)'s bootloader. You can install it from [Alpha's installer](https://alphanumworks.github.io/install/).
+
+```bash
+make MODEL=n0115-bootloader clean
+```
+
+Now, run either:
+
+```bash
+make MODEL=n0115-bootloader OMEGA_USERNAME="{Your name, max 15 characters}" epsilon.A_flash -j$(nproc)
+```
+
+to directly flash slot A (use `epsilon.B_flash` for slot B). Plug the calculator in and open the bootloader's slot flasher: press `RESET`, then 4 (installer), and 1 (slots).
+
+<br>
+
+or:
+
+```bash
+make MODEL=n0115-bootloader OMEGA_USERNAME="" binpack -j$(nproc)
+```
+
+to make a binpack which you can flash to the calculator from [Alpha's installer](https://alphanumworks.github.io/install/). You'll find it at `output/release/device/n0115-bootloader/`.
 
 </details>
 

@@ -34,6 +34,8 @@ Rendez-vous sur le [site d'Upsilon](https://getupsilon.web.app/) à la section "
 Si votre calculatrice est reconnue, qu'elle contient une version d'Epsilon inférieure à 16 et que votre navigateur accepte WebUSB, la page vous proposera d'installer Upsilon.
 Ne débranchez votre calculatrice qu'une fois l'installation terminée.
 
+Pour installer Alpha sur une N0100, N0110 ou N0115, utilisez l'[installateur d'Alpha](https://alphanumworks.github.io/install/). Si votre N0110 ou N0115 est sous Epsilon 16 ou plus, déverrouillez-la d'abord avec [Phi 2](https://phi.getomega.dev/) (aucune modification matérielle nécessaire).
+
 ### Manuelle
 
  *Vous pouvez vous référer à ce [site internet](https://www.numworks.com/resources/engineering/software/build/) pour la première étape si vous avez des erreurs*
@@ -362,6 +364,39 @@ make MODEL=n0110 OMEGA_USERNAME="{Votre nom, max 15 caractères}" binpack -j4
 
 pour compiler les binpacks que vous pouvez distribuer et flasher depuis le [WebDFU de TI-Planet](https://ti-planet.github.io/webdfu_numworks/n0100/). Vous les trouverez dans `output/release/device/n0110/`.
 </details>
+
+</details>
+
+
+<details>
+
+<summary><b>Model n0115</b></summary>
+
+La N0115 n'est prise en charge qu'avec le bootloader, avec les deux mêmes "slots" que la N0110.
+
+Votre calculatrice doit être déverrouillée (avec [Phi 2](https://phi.getomega.dev/), qui utilise l'exploit slothax sur la N0115) et avoir déjà le bootloader d'Alpha ou d'[Upsilon](https://getupsilon.web.app). Vous pouvez l'installer depuis l'[installateur d'Alpha](https://alphanumworks.github.io/install/).
+
+```bash
+make MODEL=n0115-bootloader clean
+```
+
+Ensuite lancez soit:
+
+```bash
+make MODEL=n0115-bootloader OMEGA_USERNAME="{Votre nom, max 15 caractères}" epsilon.A_flash -j4
+```
+
+pour flasher directement le slot A (utilisez `epsilon.B_flash` pour le slot B). Branchez la calculatrice et ouvrez le flasher de slots du bootloader : appuyez sur `RESET`, puis 4 (installer) et 1 (slots).
+
+<br>
+
+soit:
+
+```bash
+make MODEL=n0115-bootloader OMEGA_USERNAME="" binpack -j4
+```
+
+pour compiler un binpack que vous pouvez distribuer et flasher depuis l'[installateur d'Alpha](https://alphanumworks.github.io/install/). Vous le trouverez dans `output/release/device/n0115-bootloader/`.
 
 </details>
 
