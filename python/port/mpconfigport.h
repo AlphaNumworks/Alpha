@@ -23,6 +23,15 @@
 #define MICROPY_ENABLE_PYSTACK (0)
 #endif
 
+// Enable goto next opcode without regoing to the switch case
+#define MICROPY_OPT_COMPUTED_GOTO (1)
+
+// Load attributes of class more faster (for read only)
+#define MICROPY_OPT_LOAD_ATTR_FAST_PATH (1)
+
+// Cache functions & methods in RAM
+#define MICROPY_OPT_MAP_LOOKUP_CACHE (1)
+
 // Whether to encode None/False/True as immediate objects instead of pointers to
 // real objects.  Reduces code size by a decent amount without hurting
 // performance, for all representations except D on some architectures.
