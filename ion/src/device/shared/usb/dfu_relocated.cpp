@@ -12,7 +12,7 @@ extern char _dfu_bootloader_flash_end;
 namespace Ion {
 namespace USB {
 
-typedef void (*PollFunctionPointer)(bool exitWithKeyboard, void * data);
+typedef void (*PollFunctionPointer)(bool exitWithKeyboard, void * data, uint32_t externalAppsFlashStart);
 
 void DFU(bool exitWithKeyboard, void * data) {
   Ion::updateSlotInfo();
@@ -65,7 +65,7 @@ void DFU(bool exitWithKeyboard, void * data) {
   /* 5- Jump to DFU bootloader code. We made sure in the linker script that the
    * first function we want to call is at the beginning of the DFU code. */
 
-  PollFunctionPointer dfu_bootloader_entry = reinterpret_cast<PollFunctionPointer>(dfu_bootloader_ram_start + 1);
+  PollFunctionPointer dfu_bootloader_entry = reinterpret_cast<PollFunctionPointer>(((uint32_t)dfu_bootloader_ram_start) | 1);
 
   /* To have the right debug symbols for the reallocated code, break here and:
    *  - Get the address of the new .text section
@@ -76,7 +76,7 @@ void DFU(bool exitWithKeyboard, void * data) {
    *        add-symbol-file ion/src/device/usb/dfu.elf 0x20038000
    */
 
-  dfu_bootloader_entry(exitWithKeyboard, data);
+  dfu_bootloader_entry(exitWithKeyboard, data, (uint32_t)Ion::externalAppsFlashStart());
 
   /* 5- Restore interrupts */
   Device::Timing::init();

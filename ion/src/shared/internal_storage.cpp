@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <new>
 #include <ion/internal_storage.h>
+#include <ion/lock_table.h>
 #if ION_STORAGE_LOG
 #include <iostream>
 #endif
@@ -34,18 +35,23 @@ constexpr char InternalStorage::eqExtension[];
 const char * InternalStorage::Record::fullName() const {
   return Storage::sharedStorage()->fullNameOfRecord(*this);
 }
+
 InternalStorage::Record::ErrorStatus InternalStorage::Record::setBaseNameWithExtension(const char * baseName, const char * extension) {
   return Storage::sharedStorage()->setBaseNameWithExtensionOfRecord(*this, baseName, extension);
 }
+
 InternalStorage::Record::ErrorStatus InternalStorage::Record::setName(const char * fullName) {
   return Storage::sharedStorage()->setFullNameOfRecord(*this, fullName);
 }
+
 InternalStorage::Record::Data InternalStorage::Record::value() const {
   return Storage::sharedStorage()->valueOfRecord(*this);
 }
+
 InternalStorage::Record::ErrorStatus InternalStorage::Record::setValue(Data data) {
   return Storage::sharedStorage()->setValueOfRecord(*this, data);
 }
+
 void InternalStorage::Record::destroy() {
   return Storage::sharedStorage()->destroyRecord(*this);
 }
@@ -116,7 +122,7 @@ size_t InternalStorage::availableSize() {
   /* TODO maybe do: availableSize(char ** endBuffer) to get the endBuffer if it
    * is needed after calling availableSize */
   assert(k_storageSize >= (endBuffer() - m_buffer) + sizeof(record_size_t));
-  return k_storageSize-(endBuffer()-m_buffer)-sizeof(record_size_t);
+  return k_storageSize - (endBuffer() - m_buffer) - sizeof(record_size_t);
 }
 
 size_t InternalStorage::putAvailableSpaceAtEndOfRecord(InternalStorage::Record r) {
@@ -161,10 +167,10 @@ InternalStorage::Record::ErrorStatus InternalStorage::notifyFullnessToDelegate()
   return Record::ErrorStatus::NotEnoughSpaceAvailable;
 }
 
-InternalStorage::Record::ErrorStatus InternalStorage::createRecordWithFullName(const char * fullName, const void * data, size_t size) {
+InternalStorage::Record::ErrorStatus InternalStorage::createRecordWithFullName(const char * fullName, const void * data, size_t size, bool lockable) {
   size_t recordSize = sizeOfRecordWithFullName(fullName, size);
   if (recordSize >= k_maxRecordSize || recordSize > availableSize()) {
-   return notifyFullnessToDelegate();
+    return notifyFullnessToDelegate();
   }
   if (isFullNameTaken(fullName)) {
     return Record::ErrorStatus::NameTaken;
@@ -181,16 +187,20 @@ InternalStorage::Record::ErrorStatus InternalStorage::createRecordWithFullName(c
   // Next Record is null-sized
   overrideSizeAtPosition(newRecord, 0);
   Record r = Record(fullName);
+  if (!applyLockable(r, lockable)) {
+    destroyRecord(r);
+    return notifyFullnessToDelegate();
+  }
   notifyChangeToDelegate(r);
-  m_lastRecordRetrieved = r;
-  m_lastRecordRetrievedPointer = newRecordAddress;
+  // The lock table may have grown before the new record: its address changed.
+  pointerOfRecord(r);
   return Record::ErrorStatus::None;
 }
 
-InternalStorage::Record::ErrorStatus InternalStorage::createRecordWithExtension(const char * baseName, const char * extension, const void * data, size_t size) {
+InternalStorage::Record::ErrorStatus InternalStorage::createRecordWithExtension(const char * baseName, const char * extension, const void * data, size_t size, bool lockable) {
   size_t recordSize = sizeOfRecordWithBaseNameAndExtension(baseName, extension, size);
   if (recordSize >= k_maxRecordSize || recordSize > availableSize()) {
-   return notifyFullnessToDelegate();
+    return notifyFullnessToDelegate();
   }
   if (isBaseNameWithExtensionTaken(baseName, extension)) {
     return Record::ErrorStatus::NameTaken;
@@ -207,9 +217,13 @@ InternalStorage::Record::ErrorStatus InternalStorage::createRecordWithExtension(
   // Next Record is null-sized
   overrideSizeAtPosition(newRecord, 0);
   Record r = Record(fullNameOfRecordStarting(newRecordAddress));
+  if (!applyLockable(r, lockable)) {
+    destroyRecord(r);
+    return notifyFullnessToDelegate();
+  }
   notifyChangeToDelegate(r);
-  m_lastRecordRetrieved = r;
-  m_lastRecordRetrievedPointer = newRecordAddress;
+  // The lock table may have grown before the new record: its address changed.
+  pointerOfRecord(r);
   return Record::ErrorStatus::None;
 }
 
@@ -228,7 +242,7 @@ int InternalStorage::numberOfRecordsWithExtension(const char * extension) {
 int InternalStorage::numberOfRecords() {
   int count = 0;
   for (char * p : *this) {
-    const char * name = fullNameOfRecordStarting(p);
+    // const char * name = fullNameOfRecordStarting(p);
     count++;
   }
   return count;
@@ -336,12 +350,56 @@ void InternalStorage::destroyRecordsWithExtension(const char * extension) {
   }
 }
 
+// NOTE: Maybe no more destroyNotLockedRecords :'(
+void InternalStorage::lockRecords() {
+  if (m_lockOffset != 0) {
+    return;
+  }
+  Record::Data table = LockTable::tableValue();
+
+  char * last = m_buffer;
+  char * p = m_buffer;
+
+  for (;p < m_buffer + k_storageSize;) {
+    record_size_t size = sizeOfRecordStarting(p);
+
+    if (size == 0) break;
+
+    Record r(fullNameOfRecordStarting(p));
+
+    bool isTable = LockTable::isTable(r);
+
+    if (isTable || LockTable::isLockableIn(table, r)) {
+      if (isTable) {
+        table.buffer = last + ((const char *)table.buffer - p);
+      }
+      memmove(last, p, size);
+      last += size;
+    }
+    p += size;
+  }
+  overrideSizeAtPosition(last, 0);
+
+  m_lockOffset = last - m_buffer;
+
+  m_lastRecordRetrievedPointer = nullptr;
+  m_lastRecordRetrieved = Record(nullptr);
+  notifyChangeToDelegate();
+}
+
+void InternalStorage::unlockRecords() {
+  m_lockOffset = 0;
+
+  notifyChangeToDelegate();
+}
+
 InternalStorage::InternalStorage() {
   m_magicHeader = Magic;
   m_magicFooter = Magic;
   m_delegate = nullptr;
   m_lastRecordRetrieved = nullptr;
   m_lastRecordRetrievedPointer = nullptr;
+  m_lockOffset = 0;
   assert(m_magicHeader == Magic);
   assert(m_magicFooter == Magic);
 }
@@ -368,12 +426,15 @@ InternalStorage::Record::ErrorStatus InternalStorage::setFullNameOfRecord(const 
   if (p != nullptr) {
     size_t previousNameSize = strlen(fullNameOfRecordStarting(p))+1;
     record_size_t previousRecordSize = sizeOfRecordStarting(p);
-    size_t newRecordSize = previousRecordSize-previousNameSize+nameSize;
-    if (newRecordSize >= k_maxRecordSize || !slideBuffer(p+sizeof(record_size_t)+previousNameSize, nameSize-previousNameSize)) {
+    size_t newRecordSize = previousRecordSize - previousNameSize + nameSize;
+    if (newRecordSize >= k_maxRecordSize || !slideBuffer(p + sizeof(record_size_t) + previousNameSize, nameSize-previousNameSize)) {
       return notifyFullnessToDelegate();
     }
     overrideSizeAtPosition(p, newRecordSize);
-    overrideFullNameAtPosition(p+sizeof(record_size_t), fullName);
+    overrideFullNameAtPosition(p + sizeof(record_size_t), fullName);
+
+    LockTable::rename(record, Record(fullName));
+
     notifyChangeToDelegate(record);
     m_lastRecordRetrieved = record;
     m_lastRecordRetrievedPointer = p;
@@ -399,7 +460,9 @@ InternalStorage::Record::ErrorStatus InternalStorage::setBaseNameWithExtensionOf
     char * fullNamePosition = p + sizeof(record_size_t);
     overrideBaseNameWithExtensionAtPosition(fullNamePosition, baseName, extension);
     // Recompute the CRC32
+    Record oldRecord = record;
     record = Record(fullNamePosition);
+    LockTable::rename(oldRecord, record);
     notifyChangeToDelegate(record);
     m_lastRecordRetrieved = record;
     m_lastRecordRetrievedPointer = p;
@@ -428,7 +491,7 @@ InternalStorage::Record::ErrorStatus InternalStorage::setValueOfRecord(Record re
     record_size_t previousRecordSize = sizeOfRecordStarting(p);
     const char * fullName = fullNameOfRecordStarting(p);
     size_t newRecordSize = sizeOfRecordWithFullName(fullName, data.size);
-    if (newRecordSize >= k_maxRecordSize || !slideBuffer(p+previousRecordSize, newRecordSize-previousRecordSize)) {
+    if (newRecordSize >= k_maxRecordSize || !slideBuffer(p + previousRecordSize, newRecordSize - previousRecordSize)) {
       return notifyFullnessToDelegate();
     }
     record_size_t fullNameSize = strlen(fullName)+1;
@@ -442,10 +505,47 @@ InternalStorage::Record::ErrorStatus InternalStorage::setValueOfRecord(Record re
   return Record::ErrorStatus::RecordDoesNotExist;
 }
 
+bool InternalStorage::applyLockable(Record record, bool lockable) {
+  if (m_lockOffset != 0) {
+    return true;
+  }
+  if (lockable) {
+    return LockTable::makeLockable(record);
+  }
+  LockTable::remove(record);
+  return true;
+}
+
+InternalStorage::Record::ErrorStatus InternalStorage::appendToRecord(Record record, const void * bytes, size_t size)
+{
+  char * p = pointerOfRecord(record);
+
+  if (p == nullptr) {
+    return Record::ErrorStatus::RecordDoesNotExist;
+  }
+
+  record_size_t previousRecordSize = sizeOfRecordStarting(p);
+  size_t newRecordSize = previousRecordSize + size;
+
+  if (newRecordSize >= k_maxRecordSize || !slideBuffer(p + previousRecordSize, size)) {
+    return notifyFullnessToDelegate();
+  }
+
+  overrideSizeAtPosition(p, newRecordSize);
+  memcpy(p + previousRecordSize, bytes, size);
+  notifyChangeToDelegate(record);
+
+  m_lastRecordRetrieved = record;
+  m_lastRecordRetrievedPointer = p;
+
+  return Record::ErrorStatus::None;
+}
+
 void InternalStorage::destroyRecord(Record record) {
   if (record.isNull()) {
     return;
   }
+  LockTable::remove(record);
   char * p = pointerOfRecord(record);
   if (p != nullptr) {
     record_size_t previousRecordSize = sizeOfRecordStarting(p);
@@ -478,13 +578,13 @@ InternalStorage::record_size_t InternalStorage::sizeOfRecordStarting(char * star
 }
 
 const char * InternalStorage::fullNameOfRecordStarting(char * start) const {
-  return start+sizeof(record_size_t);
+  return start + sizeof(record_size_t);
 }
 
 const void * InternalStorage::valueOfRecordStarting(char * start) const {
-  char * currentChar = start+sizeof(record_size_t);
+  char * currentChar = start + sizeof(record_size_t);
   size_t fullNameLength = strlen(currentChar);
-  return currentChar+fullNameLength+1;
+  return currentChar + fullNameLength + 1;
 }
 
 size_t InternalStorage::overrideSizeAtPosition(char * position, record_size_t size) {
@@ -527,15 +627,19 @@ bool InternalStorage::isNameOfRecordTaken(Record r, const Record * recordToExclu
      * name is nullptr. */
     return true;
   }
+  uint32_t lastoff = m_lockOffset;
+  m_lockOffset = 0;
   for (char * p : *this) {
     Record s(fullNameOfRecordStarting(p));
     if (recordToExclude && s == *recordToExclude) {
       continue;
     }
     if (s == r) {
+      m_lockOffset = lastoff;
       return true;
     }
   }
+  m_lockOffset = lastoff;
   return false;
 }
 
@@ -567,8 +671,12 @@ bool InternalStorage::FullNameHasExtension(const char * fullName, const char * e
 
 char * InternalStorage::endBuffer() {
   char * currentBuffer = m_buffer;
-  for (char * p : *this) {
-    currentBuffer += sizeOfRecordStarting(p);
+  for (;currentBuffer < m_buffer + k_storageSize;) {
+    record_size_t size = sizeOfRecordStarting(currentBuffer);
+    if (size == 0) {
+      break;
+    }
+    currentBuffer += size;
   }
   return currentBuffer;
 }
@@ -583,15 +691,15 @@ size_t InternalStorage::sizeOfRecordWithBaseNameAndExtension(const char * baseNa
 }
 
 size_t InternalStorage::sizeOfRecordWithFullName(const char * fullName, size_t dataSize) const {
-  size_t nameSize = strlen(fullName)+1;
-  return nameSize+dataSize+sizeof(record_size_t);
+  size_t nameSize = strlen(fullName) + 1;
+  return nameSize + dataSize + sizeof(record_size_t);
 }
 
 bool InternalStorage::slideBuffer(char * position, int delta) {
   if (delta > (int)availableSize()) {
     return false;
   }
-  memmove(position+delta, position, endBuffer()+sizeof(record_size_t)-position);
+  memmove(position + delta, position, endBuffer() + sizeof(record_size_t) - position);
   return true;
 }
 
@@ -634,9 +742,8 @@ InternalStorage::Record InternalStorage::privateRecordAndExtensionOfRecordBaseNa
 InternalStorage::RecordIterator & InternalStorage::RecordIterator::operator++() {
   assert(m_recordStart);
   record_size_t size = StorageHelper::unalignedShort(m_recordStart);
-  char * nextRecord = m_recordStart+size;
-  record_size_t newRecordSize = StorageHelper::unalignedShort(nextRecord);
-  m_recordStart = (newRecordSize == 0 ? nullptr : nextRecord);
+  char * nextRecord = m_recordStart + size;
+  m_recordStart = (StorageHelper::unalignedShort(nextRecord) == 0) ? nullptr : nextRecord;
   return *this;
 }
 

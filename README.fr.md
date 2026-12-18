@@ -1,17 +1,19 @@
-<p align="center"><img src="https://github.com/TildeEthDoUsPart/UpsilonDesign/blob/89a15953ae128aef8aa7d066dcaaf8d5c70f02a5/UPSILogo.png" /></p>
+<p align="center"><img src="./.github/assets/alpha-banner.png" alt="Alpha" /></p>
 
 <p align="center">
   <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><img alt="cc by-nc-sa 4.0" src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-525252.svg?labelColor=292929&logo=creative%20commons&style=for-the-badge" /></a>
-  <a href="https://github.com/UpsilonNumworks/Upsilon/issues"><img alt="Issues" src="https://img.shields.io/github/issues/UpsilonNumworks/Upsilon.svg?labelColor=292929&logo=git&style=for-the-badge" /></a>
+  <a href="https://github.com/AlphaNumworks/Alpha/issues"><img alt="Issues" src="https://img.shields.io/github/issues/AlphaNumworks/Alpha.svg?labelColor=292929&logo=git&style=for-the-badge" /></a>
   <br/>
-  <a href="https://discord.gg/sbGvhWETAd"><img alt="Discord" src="https://img.shields.io/discord/663420259851567114?color=blue&labelColor=292929&label=chat%20-%20discord&logo=discord&style=for-the-badge" /></a>
+  <a href="https://discord.gg/hjVdXHz6EJ"><img alt="Discord" src="https://img.shields.io/discord/1564006769267843342?color=blue&labelColor=292929&label=chat%20-%20discord&logo=discord&style=for-the-badge" /></a>
 </p>
 
 > Don't understand French ? Speak English ? here's the [english README](./README.md) !
 
 ## À propos
 
-Upsilon est un fork d'Omega, un fork d'Epsilon, l'OS de NumWorks tournant sur les calculatrices du même nom, qui apporte beaucoup de fonctionnalités en plus, mais qui fut archivé et fermé pour des raisons légales après un changement de politique de NumWorks. Upsilon est fait pour ceux qui aimeraient voir un futur pour les OS créés par les utilisateurs pour NumWorks, même après l'arrêt du projet initial.
+Alpha est un fork d'[Upsilon](https://github.com/UpsilonNumworks/Upsilon), lui-même un fork d'Omega, un OS créé par des utilisateurs pour les calculatrices NumWorks. Omega a été arrêté après un changement de politique de NumWorks, et Upsilon a pris le relais. Alpha poursuit ce travail pour ceux qui veulent continuer à voir des OS créés par les utilisateurs pour NumWorks.
+
+Alpha est réalisé par Gauthier Malfilatre et Eliott Damagnez.
 
 ### Quelques fonctionnalités supplémentaires
 
@@ -31,6 +33,8 @@ Upsilon est un fork d'Omega, un fork d'Epsilon, l'OS de NumWorks tournant sur le
 Rendez-vous sur le [site d'Upsilon](https://getupsilon.web.app/) à la section "Installer".
 Si votre calculatrice est reconnue, qu'elle contient une version d'Epsilon inférieure à 16 et que votre navigateur accepte WebUSB, la page vous proposera d'installer Upsilon.
 Ne débranchez votre calculatrice qu'une fois l'installation terminée.
+
+Pour installer Alpha sur une N0100, N0110 ou N0115, utilisez l'[installateur d'Alpha](https://alphanumworks.github.io/install/). Si votre N0110 ou N0115 est sous Epsilon 16 ou plus, déverrouillez-la d'abord avec [Phi 2](https://phi.getomega.dev/) (aucune modification matérielle nécessaire).
 
 ### Manuelle
 
@@ -256,9 +260,9 @@ Vous pouvez aller à l'étape 2.
 Le code source est disponible dans une repository git. Récupérez-le de cette manière :
 
 ```bash
-git clone --recursive https://github.com/UpsilonNumworks/Upsilon.git
-cd Upsilon
-git checkout upsilon-dev
+git clone --recursive https://github.com/AlphaNumworks/Alpha.git
+cd Alpha
+git checkout alpha-dev
 ```
 
 <br>
@@ -366,6 +370,39 @@ pour compiler les binpacks que vous pouvez distribuer et flasher depuis le [WebD
 
 <details>
 
+<summary><b>Model n0115</b></summary>
+
+La N0115 n'est prise en charge qu'avec le bootloader, avec les deux mêmes "slots" que la N0110.
+
+Votre calculatrice doit être déverrouillée (avec [Phi 2](https://phi.getomega.dev/), qui utilise l'exploit slothax sur la N0115) et avoir déjà le bootloader d'Alpha ou d'[Upsilon](https://getupsilon.web.app). Vous pouvez l'installer depuis l'[installateur d'Alpha](https://alphanumworks.github.io/install/).
+
+```bash
+make MODEL=n0115-bootloader clean
+```
+
+Ensuite lancez soit:
+
+```bash
+make MODEL=n0115-bootloader OMEGA_USERNAME="{Votre nom, max 15 caractères}" epsilon.A_flash -j4
+```
+
+pour flasher directement le slot A (utilisez `epsilon.B_flash` pour le slot B). Branchez la calculatrice et ouvrez le flasher de slots du bootloader : appuyez sur `RESET`, puis 4 (installer) et 1 (slots).
+
+<br>
+
+soit:
+
+```bash
+make MODEL=n0115-bootloader OMEGA_USERNAME="" binpack -j4
+```
+
+pour compiler un binpack que vous pouvez distribuer et flasher depuis l'[installateur d'Alpha](https://alphanumworks.github.io/install/). Vous le trouverez dans `output/release/device/n0115-bootloader/`.
+
+</details>
+
+
+<details>
+
 <summary><b>Simulateur Natif</b></summary>
 
 Lancez cette commande:
@@ -443,9 +480,9 @@ Le fichier compilé nommé `epsilon.apk` sera celui à installer sur le téléph
 Il vous faut devkitPro et devkitARM installés et dans votre path (les instructions sont [ici](https://devkitpro.org/wiki/Getting_Started))
 
 ```bash
-git clone --recursive https://github.com/UpsilonNumworks/Upsilon.git
-cd Upsilon
-git checkout --recursive upsilon-dev
+git clone --recursive https://github.com/AlphaNumworks/Alpha.git
+cd Alpha
+git checkout alpha-dev
 make PLATFORM=simulator TARGET=3ds -j
 ```
 
@@ -463,9 +500,9 @@ Important: n'oubliez pas l'argument `--recursive` parce qu'Upsilon dépend de su
 Aussi, vous pouvez changer le nombre de processus de compilation en parallèles en changeant le nombre après l'argument `-j`.
 N'oubliez pas de mettre votre nom à la place `{Votre nom, maximum 15 caractères}`. Si vous n'en voulez pas, enlevez l'argument `OMEGA_USERNAME`.
 
-Si vous avez besoin d'aide, n'hésitez pas à rejoindre notre serveur Discord : <https://discord.gg/Q9buEMduXG>
+Si vous avez besoin d'aide, n'hésitez pas à rejoindre notre serveur Discord : <https://discord.gg/VhdKYBqKr7>
 
-<a href="https://discord.gg/Q9buEMduXG"><p align="center"><img alt="Omega Banner Discord" src="https://user-images.githubusercontent.com/12123721/86287349-54ef5800-bbe8-11ea-80c1-34eb1f93eebd.png" /></p></a>
+<a href="https://discord.gg/VhdKYBqKr7"><p align="center"><img alt="Omega Banner Discord" src="https://user-images.githubusercontent.com/12123721/86287349-54ef5800-bbe8-11ea-80c1-34eb1f93eebd.png" /></p></a>
 ---
 
 ## Liens utiles
@@ -492,7 +529,7 @@ Les anciens projets d'Omega, avant sa fermeture, qui ont été utilisés pour ce
 
 ## À propos d'Epsilon
 
-Upsilon est un fork d'Omega, visant a continuer le projet des OS utilisateurs pour NumWorks.
+Alpha est un fork d'Upsilon, lui-même un fork d'Omega.
 
 Omega est un fork d'Epsilon, un système d'exploitation performant pour calculatrices graphiques. Il inclut huit applications pour les mathématiques de lycée et d'études supérieures.
 
@@ -506,4 +543,4 @@ NumWorks SAS et Nintendo of America Inc ne sont en aucun cas associés avec ce p
 
 - NumWorks Epsilon est disponible sous [licence CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.fr).
 - Omega est disponible sous [licence CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.fr).
-- Upsilon est disponible sous [licence CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.fr).
+- Alpha et Upsilon sont disponibles sous [licence CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.fr).

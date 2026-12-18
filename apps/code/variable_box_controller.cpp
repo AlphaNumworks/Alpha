@@ -19,22 +19,23 @@ extern "C" {
 
 namespace Code {
 
-// Got these in python/py/src/compile.cpp compiled file
-constexpr static uint PN_file_input_2 = 1;
-constexpr static uint PN_funcdef = 3;
-constexpr static uint PN_expr_stmt = 5;
-constexpr static uint PN_import_name = 14; // import math // import math as m // import math, cmath // import math as m, cmath as cm
-constexpr static uint PN_import_from = 15; // from math import * // from math import sin // from math import sin as stew // from math import sin, cos // from math import sin as stew, cos as cabbage // from a.b import *
-constexpr static uint PN_import_as_name = 99; // sin as stew
-constexpr static uint PN_import_as_names = 102; // ... import sin as stew, cos as cabbage
-constexpr static uint PN_dotted_name = 104;
-/* These are not used for now but might be relevant at some point?
-constexpr static uint PN_import_stmt = 92;
-constexpr static uint PN_import_from_2 = 93;
-constexpr static uint PN_import_from_2b = 94; // "from .foo import"
-constexpr static uint PN_import_from_3 = 95;
-constexpr static uint PN_import_as_names_paren = 96;
-*/
+/*
+ * Parse node kinds, built from py/grammar.h like the private enum of
+ * python/src/py/compile.c
+ */
+enum : uint {
+#define DEF_RULE(rule, comp, kind, ...) PN_##rule,
+#define DEF_RULE_NC(rule, kind, ...)
+#include "py/grammar.h"
+#undef DEF_RULE
+#undef DEF_RULE_NC
+  PN_const_object,
+#define DEF_RULE(rule, comp, kind, ...)
+#define DEF_RULE_NC(rule, kind, ...) PN_##rule,
+#include "py/grammar.h"
+#undef DEF_RULE
+#undef DEF_RULE_NC
+};
 
 VariableBoxController::VariableBoxController(ScriptStore * scriptStore) :
   AlternateEmptyNestedMenuController(I18n::Message::FunctionsAndVariables),
@@ -393,12 +394,13 @@ void VariableBoxController::loadBuiltinNodes(const char * textToAutocomplete, in
   //TODO Could be great to use strings defined in STATIC const char *const tok_kw[] in python/lexer.c
   /* The commented values do not work with our current MicroPython but might
    * work later, which is why we keep them. */
-  static const struct { const char * name; ScriptNode::Type type; } builtinNames[] = {
+  const struct { const char * name; ScriptNode::Type type; } builtinNames[] = {
     {"False", ScriptNode::Type::WithoutParentheses},
     {"None", ScriptNode::Type::WithoutParentheses},
     {"True", ScriptNode::Type::WithoutParentheses},
     {qstr_str(MP_QSTR_abs), ScriptNode::Type::WithParentheses},
     {qstr_str(MP_QSTR_all), ScriptNode::Type::WithParentheses},
+    {qstr_str(MP_QSTR_alpha), ScriptNode::Type::WithoutParentheses},
     {"and", ScriptNode::Type::WithoutParentheses},
     {qstr_str(MP_QSTR_any), ScriptNode::Type::WithParentheses},
     {qstr_str(MP_QSTR_append), ScriptNode::Type::WithParentheses},
@@ -753,11 +755,11 @@ bool VariableBoxController::addNodesFromImportMaybe(mp_parse_node_struct_t * par
       if (!importFromModules) {
         return true;
       }
-      if (moduleChildren != nullptr) {
-        /* The importation source is a module that we display in the toolbox:
-         * get the nodes from the toolbox
-         * We skip the 3 first nodes, which are "import ...", "from ... import *"
-         * and "....function". */
+      bool flatToolbox = moduleChildren != nullptr;
+      for (int i = 0; flatToolbox && i < numberOfModuleChildren; i++) {
+        flatToolbox = moduleChildren[i].numberOfChildren() == 0;
+      }
+      if (flatToolbox) {
         constexpr int numberOfNodesToSkip = 3;
         assert(numberOfModuleChildren > numberOfNodesToSkip);
         for (int i = numberOfNodesToSkip; i < numberOfModuleChildren; i++) {
@@ -767,7 +769,19 @@ bool VariableBoxController::addNodesFromImportMaybe(mp_parse_node_struct_t * par
           }
         }
       } else {
-        //TODO get module variables that are not in the toolbox
+        mp_obj_t module = mp_module_get_builtin(qstr_from_str(importationSourceName), true);
+        if (module != MP_OBJ_NULL) {
+          mp_map_t * globals = &mp_obj_module_get_globals(module)->map;
+          for (size_t i = 0; i < globals->alloc; i++) {
+            if (!mp_map_slot_is_filled(globals, i)) {
+              continue;
+            }
+            ScriptNode::Type type = mp_obj_is_callable(globals->table[i].value) ? ScriptNode::Type::WithParentheses : ScriptNode::Type::WithoutParentheses;
+            if (addNodeIfMatches(textToAutocomplete, textToAutocompleteLength, type, NodeOrigin::Importation, mp_obj_str_get_str(globals->table[i].key), -1, importationSourceName)) {
+              break;
+            }
+          }
+        }
       }
     } else {
       // Try fetching the nodes from a script
@@ -828,15 +842,15 @@ bool VariableBoxController::importationSourceIsModule(const char * sourceName, c
 
 bool VariableBoxController::importationSourceIsScript(const char * sourceName, const char * * scriptFullName, Script * retrievedScript) {
    // Try fetching the nodes from a script
-   Script importedScript = ScriptStore::ScriptBaseNamed(sourceName);
-   if (importedScript.isNull()) {
-     return false;
-   }
-   *scriptFullName = importedScript.fullName();
-   if (retrievedScript != nullptr) {
-      *retrievedScript = importedScript;
-   }
-   return true;
+  Script importedScript = ScriptStore::ScriptBaseNamed(sourceName);
+  if (importedScript.isNull()) {
+    return false;
+  }
+  *scriptFullName = importedScript.fullName();
+  if (retrievedScript != nullptr) {
+    *retrievedScript = importedScript;
+  }
+  return true;
 }
 
 const char * structName(mp_parse_node_struct_t * structNode) {

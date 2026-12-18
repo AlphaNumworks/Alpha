@@ -1,7 +1,7 @@
 SFLAGS += -Ipython/src
 SFLAGS += -Ipython/port
 SFLAGS += -I$(BUILD_DIR)/python/port
-SFLAGS += -DEPSILON_VERSION="$(EPSILON_VERSION)" -DOMEGA_VERSION="$(OMEGA_VERSION)" -DUPSILON_VERSION="$(UPSILON_VERSION)"
+SFLAGS += -DEPSILON_VERSION="$(EPSILON_VERSION)" -DOMEGA_VERSION="$(OMEGA_VERSION)" -DUPSILON_VERSION="$(UPSILON_VERSION)" -DALPHA_VERSION="$(ALPHA_VERSION)"
 
 # How to maintain this Makefile
 # - Copy PY_CORE_O_BASENAME from py.mk into py_src
@@ -20,6 +20,7 @@ py_src = $(addprefix python/src/py/,\
   nlrxtensa.c \
   nlrrv32.c \
   nlrrv64.c \
+  nlrloong64.c \
   nlrsetjmp.c \
   malloc.c \
   gc.c \
@@ -109,6 +110,7 @@ py_src = $(addprefix python/src/py/,\
   objstr.c \
   objstrunicode.c \
   objstringio.c \
+  objtemplate.c \
   objtuple.c \
   objtype.c \
   objzip.c \
@@ -127,10 +129,12 @@ py_src = $(addprefix python/src/py/,\
   modmath.c \
   modcmath.c \
   modmicropython.c \
+  modstring.c \
   modstruct.c \
   modsys.c \
   moderrno.c \
   modthread.c \
+  modweakref.c \
   vm.c \
   bc.c \
   showbc.c \
@@ -166,6 +170,28 @@ port_src += $(addprefix python/port/,\
   mod/turtle/modturtle.cpp \
   mod/turtle/modturtle_table.c \
   mod/turtle/turtle.cpp \
+  \
+  mod/alpha/modalpha.cpp \
+  mod/alpha/modalpha_table.c \
+  \
+  mod/alpha/app/modalpha_app.cpp \
+  mod/alpha/app/modalpha_app_table.c \
+  \
+  mod/alpha/scenes/modalpha_scene.cpp \
+  mod/alpha/scenes/modalpha_scene_table.c \
+  \
+  mod/alpha/scenemanager/modalpha_scenemgr.cpp \
+  mod/alpha/scenemanager/modalpha_scenemgr_table.c \
+  \
+  mod/alpha/keyboard/modalpha_keyboard.cpp \
+  mod/alpha/keyboard/modalpha_keyboard_table.c \
+  \
+  mod/alpha/events/modalpha_event.cpp \
+  mod/alpha/events/modalpha_event_table.c \
+  \
+  mod/alpha/events/bus/modalpha_eventbus.cpp \
+  mod/alpha/events/bus/modalpha_eventbus_table.c \
+  \
   mphalport.c \
 )
 
@@ -254,5 +280,6 @@ tests_src += $(addprefix python/test/,\
   time.cpp \
   turtle.cpp \
   matplotlib.cpp \
+  alpha.cpp \
   ulab.cpp \
 )

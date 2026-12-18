@@ -5,12 +5,14 @@ namespace Bootloader {
 
 class Messages {
 public:
+  // NOTE: The bootloader is not enough modified to be called "Alpha Calculator / Bootloader". Maybe if we made some important change ...
   constexpr static const char * mainTitle = "Upsilon Calculator";
 
   // Home menu
   constexpr static const char * homeTitle = "Select a slot";
 
   // Slots OS Type
+  constexpr static const char * alphaSlot = "-- Alpha ";
   constexpr static const char * upsilonSlot = "-- Upsilon ";
   constexpr static const char * khiSlot = "-- Khi ";
   constexpr static const char * omegaSlot = "-- Omega ";
@@ -81,7 +83,7 @@ public:
   constexpr static const char * aboutMessage4 = "and select the OS";
   constexpr static const char * aboutMessage5 = "to boot.";
 
-  constexpr static const char * bootloaderVersion = "Version 1.1.3 - RECOVER.26.4";
+  constexpr static const char * bootloaderVersion = "Version 1.1.4 - RECOVER.26.4.1";
 
   //USB NAMES
   constexpr static const char * usbUpsilonBootloader = "NumWorks Calculator";

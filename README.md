@@ -1,17 +1,19 @@
-<p align="center"><img src="https://github.com/TildeEthDoUsPart/UpsilonDesign/blob/89a15953ae128aef8aa7d066dcaaf8d5c70f02a5/UPSILogo.png" /></p>
+<p align="center"><img src="https://github.com/AlphaNumworks/Alpha-Design/blob/main/banner/alpha-banner.png" alt="Alpha" /></p>
 
 <p align="center">
   <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><img alt="cc by-nc-sa 4.0" src="https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-525252.svg?labelColor=292929&logo=creative%20commons&style=for-the-badge" /></a>
-  <a href="https://github.com/UpsilonNumworks/Upsilon/issues"><img alt="Issues" src="https://img.shields.io/github/issues/UpsilonNumworks/Upsilon.svg?labelColor=292929&logo=git&style=for-the-badge" /></a>
+  <a href="https://github.com/AlphaNumworks/Alpha/issues"><img alt="Issues" src="https://img.shields.io/github/issues/AlphaNumworks/Alpha.svg?labelColor=292929&logo=git&style=for-the-badge" /></a>
   <br/>
-  <a href="https://discord.gg/hnEqPzAJzn"><img alt="Discord" src="https://img.shields.io/discord/663420259851567114?color=blue&labelColor=292929&label=chat%20-%20discord&logo=discord&style=for-the-badge" /></a>
+  <a href="https://discord.gg/hjVdXHz6EJ"><img alt="Discord" src="https://img.shields.io/discord/1564006769267843342?color=blue&labelColor=292929&label=chat%20-%20discord&logo=discord&style=for-the-badge" /></a>
 </p>
 
 > 🇫🇷 Vous ne comprenez pas l'anglais ? Vous êtes francophone ? Regardez le [*LISEZ-MOI* français](./README.fr.md) ! 🇫🇷
 
 ## About
 
-Upsilon is a fork of Omega, an user-made OS that runs on the NumWorks calculator, which brings many features to it, but was discontinued because of a policy change from NumWorks. Upsilon is for the people who want to see a future for user-made OSes for NumWorks, even after the closure and archiving of Omega.
+Alpha is a fork of [Upsilon](https://github.com/UpsilonNumworks/Upsilon), itself a fork of Omega, a user-made OS for the NumWorks calculator. Omega was discontinued because of a policy change from NumWorks, and Upsilon carried it on. Alpha continues that work for the people who want to keep seeing user-made OSes for NumWorks.
+
+Alpha is made by Gauthier Malfilatre and Eliott Damagnez.
 
 ### Some new features
 
@@ -32,6 +34,8 @@ Upsilon is a fork of Omega, an user-made OS that runs on the NumWorks calculator
 Go to the [Upsilon website](https://getupsilon.web.app/) to the "Install" section.
 If your calculator is recognized, contains a version of Epsilon lower than 16 and your browser accepts WebUSB, the page will suggest you to install Upsilon.
 Do not disconnect your calculator until the installation is complete.
+
+To install Alpha on an N0100, N0110 or N0115, use [Alpha's installer](https://alphanumworks.github.io/install/). If your N0110 or N0115 runs Epsilon 16 or higher, unlock it first with [Phi](https://phi.getomega.dev/).
 
 ### Manual
 
@@ -260,12 +264,12 @@ You can now go to step 2!
 
 ### 2. Set up repo
 
-Clone repo and use 'upsilon-dev' branch by pasting these two commands:
+Clone repo and use 'alpha-dev' branch by pasting these two commands:
 
 ```bash
-git clone --recursive https://github.com/UpsilonNumworks/Upsilon.git
-cd Upsilon
-git checkout upsilon-dev
+git clone --recursive https://github.com/AlphaNumworks/Alpha.git
+cd Alpha
+git checkout alpha-dev
 ```
 
 <br>
@@ -373,6 +377,39 @@ to make binpack which you can flash to the calculator from [Ti-Planet's WebDFU](
 
 <details>
 
+<summary><b>Model n0115</b></summary>
+
+The N0115 is only supported through the bootloader, with the same two "slots" as the N0110.
+
+Your calculator must be unlocked (with [Phi 2](https://phi.getomega.dev/), which uses the slothax exploit on the N0115) and must already have Alpha's or [Upsilon](https://getupsilon.web.app)'s bootloader. You can install it from [Alpha's installer](https://alphanumworks.github.io/install/).
+
+```bash
+make MODEL=n0115-bootloader clean
+```
+
+Now, run either:
+
+```bash
+make MODEL=n0115-bootloader OMEGA_USERNAME="{Your name, max 15 characters}" epsilon.A_flash -j$(nproc)
+```
+
+to directly flash slot A (use `epsilon.B_flash` for slot B). Plug the calculator in and open the bootloader's slot flasher: press `RESET`, then 4 (installer), and 1 (slots).
+
+<br>
+
+or:
+
+```bash
+make MODEL=n0115-bootloader OMEGA_USERNAME="" binpack -j$(nproc)
+```
+
+to make a binpack which you can flash to the calculator from [Alpha's installer](https://alphanumworks.github.io/install/). You'll find it at `output/release/device/n0115-bootloader/`.
+
+</details>
+
+
+<details>
+
 <summary><b>Native simulator</b></summary>
 
 Run this command:
@@ -430,9 +467,9 @@ The simulator is now in `output/release/simulator/web/simulator.zip`
 You need devkitPro and devkitARM installed and in your path (instructions [here](https://devkitpro.org/wiki/Getting_Started))
 
 ```bash
-git clone --recursive https://github.com/UpsilonNumworks/Upsilon.git
-cd Upsilon
-git checkout upsilon-dev
+git clone --recursive https://github.com/AlphaNumworks/Alpha.git
+cd Alpha
+git checkout alpha-dev
 make PLATFORM=simulator TARGET=3ds -j$(nproc)
 ```
 
@@ -471,9 +508,9 @@ First, install gint and fxsdk along with a cross compiler for the calculator. Th
 
 Next:
 ```bash
-git clone --recursive https://github.com/UpsilonNumworks/Upsilon.git
-cd Upsilon
-git checkout upsilon-dev
+git clone --recursive https://github.com/AlphaNumworks/Alpha.git
+cd Alpha
+git checkout alpha-dev
 make PLATFORM=simulator TARGET=fxcg -j$(nproc)
 ```
 Then copy the file at `./output/release/simulator/fxcg/epsilon.g3a` to the calculator over USB.
@@ -486,9 +523,9 @@ Don't forget to put your pseudo instead of `{your pseudo, max 15 char}`. If you 
 
 <br>
 
-If you need help, you can join our Discord server here : <https://discord.gg/NFvzdCBTQn>
+If you need help, you can join our Discord server here : <https://discord.gg/VhdKYBqKr7>
 
-<a href="https://discord.gg/NFvzdCBTQn"><p align="center"><img alt="Omega Banner Discord" src="https://user-images.githubusercontent.com/12123721/86287349-54ef5800-bbe8-11ea-80c1-34eb1f93eebd.png" /></p></a>
+<a href="https://discord.gg/VhdKYBqKr7"><p align="center"><img alt="Omega Banner Discord" src="https://user-images.githubusercontent.com/12123721/86287349-54ef5800-bbe8-11ea-80c1-34eb1f93eebd.png" /></p></a>
 
 ---
 
@@ -516,7 +553,7 @@ Here are the main links toward Omega's different websites and repositories, that
 
 ## About Epsilon
 
-Upsilon is a fork of Omega, after the project's discontinuation.
+Alpha is a fork of Upsilon, which is a fork of Omega.
 
 Omega is a fork of Epsilon, a high-performance graphing calculator operating system. It includes eight apps that cover the high school mathematics curriculum.
 
@@ -531,4 +568,4 @@ NumWorks SAS, Nintendo of America Inc and Casio aren't associated in any shape o
 
 - NumWorks Epsilon is released under a [CC BY-NC-SA License](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
 - Omega is released under a [CC BY-NC-SA License](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
-- Upsilon is released under a [CC BY-NC-SA License](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
+- Alpha and Upsilon are released under a [CC BY-NC-SA License](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).

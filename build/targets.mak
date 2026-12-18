@@ -59,6 +59,8 @@ HANDY_TARGETS += $(foreach flavor,$(epsilon_official_flavors),epsilon.$(flavor))
 # Test
 
 test_runner_src = $(base_src) $(apps_tests_src) $(runner_src) $(tests_src)
+# NOTE: Add sprite.cpp and sprite_store.cpp so the tests can builds
+test_runner_src += apps/sprites/sprite/sprite.cpp apps/sprites/store/sprite_store.cpp
 
 $(BUILD_DIR)/test.$(EXE): $(call flavored_object_for,$(test_runner_src),consoledisplay)
 

@@ -22,10 +22,14 @@ extern "C" {
 #error This file expects UPSILON_VERSION to be defined
 #endif
 
+#ifndef ALPHA_VERSION
+#error This file expects ALPHA_VERSION to be defined
+#endif
+
 static const MP_DEFINE_STR_OBJ(modos_uname_info_sysname_obj, "NumWorks");
 static const MP_DEFINE_STR_OBJ(modos_uname_info_nodename_obj, "");
 
-static const MP_DEFINE_STR_OBJ(modos_uname_info_release_obj, "O" MP_STRINGIFY(OMEGA_VERSION) "E-" MP_STRINGIFY(EPSILON_VERSION) "U-" MP_STRINGIFY(UPSILON_VERSION));
+static const MP_DEFINE_STR_OBJ(modos_uname_info_release_obj, "O" MP_STRINGIFY(OMEGA_VERSION) "E-" MP_STRINGIFY(EPSILON_VERSION) "U-" MP_STRINGIFY(UPSILON_VERSION) "A-" MP_STRINGIFY(ALPHA_VERSION));
 static const MP_DEFINE_STR_OBJ(modos_uname_info_version_obj, MICROPY_VERSION_STRING);
 
 #if defined(DEVICE_N0110)
@@ -110,6 +114,7 @@ mp_obj_t modos_rename(mp_obj_t o_old_name, mp_obj_t o_new_name) {
 mp_obj_t modos_listdir(void) {
   mp_obj_t list = mp_obj_new_list(0, NULL);
 
+  // NOTE: Mhhh it could be dangerous if it list locked records
   for(size_t i = 0; i < (size_t)Ion::Storage::sharedStorage()->numberOfRecords(); i++) {
     Ion::Storage::Record record = Ion::Storage::sharedStorage()->recordAtIndex(i);
     size_t file_name_length = strlen(record.fullName());

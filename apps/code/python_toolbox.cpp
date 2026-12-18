@@ -1,5 +1,7 @@
 #include "python_toolbox.h"
 #include "../shared/toolbox_helpers.h"
+#include "apps/i18n.h"
+#include "escher/toolbox_message_tree.h"
 #include <assert.h>
 extern "C" {
 #include <string.h>
@@ -484,6 +486,70 @@ const ToolboxMessageTree SysModuleChildren[] = {
 };
 #endif
 
+const ToolboxMessageTree AlphaAppModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandApp, I18n::Message::PythonApp, false),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaAppRun, I18n::Message::PythonAlphaAppRun, false, I18n::Message::PythonCommandAlphaAppRunWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaAppSetTickrate, I18n::Message::PythonAlphaAppSetTickrate, false, I18n::Message::PythonCommandAlphaAppSetTickrateWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaAppScenes, I18n::Message::PythonAlphaAppScenes, false, I18n::Message::PythonCommandAlphaAppScenesWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaAppKeyboard, I18n::Message::PythonAlphaAppKeyboard, false, I18n::Message::PythonCommandAlphaAppKeyboardWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaAppEvents, I18n::Message::PythonAlphaAppEvents, false, I18n::Message::PythonCommandAlphaAppEventsWithoutArg),
+};
+
+const ToolboxMessageTree AlphaSceneModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaScene, I18n::Message::PythonAlphaScene, false),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneMarkDirty, I18n::Message::PythonAlphaSceneMarkDirty, false, I18n::Message::PythonCommandAlphaSceneMarkDirtyWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneMarkClean, I18n::Message::PythonAlphaSceneMarkClean, false, I18n::Message::PythonCommandAlphaSceneMarkCleanWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneIsDirty, I18n::Message::PythonAlphaSceneIsDirty, false, I18n::Message::PythonCommandAlphaSceneIsDirtyWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneOnStart, I18n::Message::PythonAlphaSceneOnStart, false, I18n::Message::PythonCommandAlphaSceneOnStartWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneOnDispose, I18n::Message::PythonAlphaSceneOnDispose, false, I18n::Message::PythonCommandAlphaSceneOnDisposeWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneUpdate, I18n::Message::PythonAlphaSceneUpdate, false, I18n::Message::PythonCommandAlphaSceneUpdateWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneRender, I18n::Message::PythonAlphaSceneRender, false, I18n::Message::PythonCommandAlphaSceneRenderWithoutArg),
+};
+
+const ToolboxMessageTree AlphaEventModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaEvent, I18n::Message::PythonAlphaEvent, false),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaEventType, I18n::Message::PythonAlphaEventType, false, I18n::Message::PythonCommandAlphaEventTypeWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaEventData, I18n::Message::PythonAlphaEventData, false, I18n::Message::PythonCommandAlphaEventDataWithoutArg),
+};
+
+const ToolboxMessageTree AlphaEventBusModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaEventBus, I18n::Message::PythonAlphaEventBus, false),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaEventBusSubscribe, I18n::Message::PythonAlphaEventBusSubscribe, false, I18n::Message::PythonCommandAlphaEventBusSubscribeWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaEventBusDispatch, I18n::Message::PythonAlphaEventBusDispatch, false, I18n::Message::PythonCommandAlphaEventBusDispatchWithoutArg),
+};
+
+const ToolboxMessageTree AlphaSceneManagerModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneManager, I18n::Message::PythonAlphaSceneManager, false),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneManagerPush, I18n::Message::PythonAlphaSceneManagerPush, false, I18n::Message::PythonCommandAlphaSceneManagerPushWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneManagerPop, I18n::Message::PythonAlphaSceneManagerPop, false, I18n::Message::PythonCommandAlphaSceneManagerPopWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneManagerCurrent, I18n::Message::PythonAlphaSceneManagerCurrent, false, I18n::Message::PythonCommandAlphaSceneManagerCurrentWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaSceneManagerChange, I18n::Message::PythonAlphaSceneManagerChange, false, I18n::Message::PythonCommandAlphaSceneManagerChangeWithoutArg),
+};
+
+const ToolboxMessageTree AlphaKeyboardModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaKeyboard, I18n::Message::PythonAlphaKeyboard, false),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaKeyboardPress, I18n::Message::PythonAlphaKeyboardPress, false, I18n::Message::PythonCommandAlphaKeyboardPressWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaKeyboardRelease, I18n::Message::PythonAlphaKeyboardRelease, false, I18n::Message::PythonCommandAlphaKeyboardReleaseWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaKeyboardUpdate, I18n::Message::PythonAlphaKeyboardUpdate, false, I18n::Message::PythonCommandAlphaKeyboardUpdateWithoutArg),
+};
+
+const ToolboxMessageTree AlphaSpritesModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaDrawSprite, I18n::Message::PythonAlphaDrawSprite),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaDrawSprites, I18n::Message::PythonAlphaDrawSprites),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandAlphaListSprites, I18n::Message::PythonAlphaListSprites, false),
+};
+
+const ToolboxMessageTree AlphaModuleChildren[] = {
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandImportAlpha, I18n::Message::PythonImportAlpha, false),
+  ToolboxMessageTree::Node(I18n::Message::AlphaAppModule, AlphaAppModuleChildren),
+  ToolboxMessageTree::Node(I18n::Message::AlphaSceneModule, AlphaSceneModuleChildren),
+  ToolboxMessageTree::Node(I18n::Message::AlphaEventModule, AlphaEventModuleChildren),
+  ToolboxMessageTree::Node(I18n::Message::AlphaEventBusModule, AlphaEventBusModuleChildren),
+  ToolboxMessageTree::Node(I18n::Message::AlphaSceneManagerModule, AlphaSceneManagerModuleChildren),
+  ToolboxMessageTree::Node(I18n::Message::AlphaKeyboardModule, AlphaKeyboardModuleChildren),
+  ToolboxMessageTree::Node(I18n::Message::AlphaSpritesModule, AlphaSpritesModuleChildren),
+};
+
 const ToolboxMessageTree modulesChildren[] = {
   ToolboxMessageTree::Node(I18n::Message::MathModule, MathModuleChildren),
   ToolboxMessageTree::Node(I18n::Message::CmathModule, CMathModuleChildren),
@@ -491,6 +557,7 @@ const ToolboxMessageTree modulesChildren[] = {
 #if defined(INCLUDE_ULAB)
   ToolboxMessageTree::Node(I18n::Message::UlabModule, UlabModuleChildren),
 #endif
+  ToolboxMessageTree::Node(I18n::Message::AlphaModule, AlphaModuleChildren),
   ToolboxMessageTree::Node(I18n::Message::TurtleModule, TurtleModuleChildren),
   ToolboxMessageTree::Node(I18n::Message::RandomModule, RandomModuleChildren),
   ToolboxMessageTree::Node(I18n::Message::KandinskyModule, KandinskyModuleChildren),

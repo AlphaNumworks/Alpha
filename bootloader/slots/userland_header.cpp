@@ -32,6 +32,14 @@ const char * UserlandHeader::upsilonVersion() const {
   return m_UpsilonVersion;
 }
 
+const bool UserlandHeader::isAlpha() const {
+  return m_alphaMagicHeader == AlphaMagic && m_alphaMagicFooter == AlphaMagic;
+}
+
+const char * UserlandHeader::alphaVersion() const {
+  return m_AlphaVersion;
+}
+
 const void * UserlandHeader::storageAddress() const {
   return m_storageAddressRAM;
 }

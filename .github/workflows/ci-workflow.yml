@@ -1,7 +1,14 @@
 name: Continuous integration
-#on: [pull_request, push]
+# Push only dev binaries
 on:
   push:
+    branches: ['**']
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
+  release:
+    types: [released]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -58,25 +65,6 @@ jobs:
         run: echo "~/.local/bin" >> $GITHUB_PATH
       - run: sed -i "/GINT_RENDER_RGB/d" ~/.local/share/fxsdk/sysroot/sh3eb-elf/include/gint/display-cg.h # WORKAROUND
       - run: make -j2 PLATFORM=simulator TARGET=fxcg
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/simulator/fxcg/epsilon.g3a binfiles/binaries/dev/simulator
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
       - uses: actions/upload-artifact@main
         with:
           name: epsilon.g3a
@@ -108,25 +96,6 @@ jobs:
         with:
           name: epsilon-3ds.cia
           path: output/release/simulator/3ds/epsilon.cia
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/simulator/3ds/epsilon.3dsx output/release/simulator/3ds/epsilon.cia binfiles/binaries/dev/simulator
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
   android:
     runs-on: ubuntu-latest
     steps:
@@ -144,25 +113,6 @@ jobs:
       - run: wget -nv https://dl.google.com/android/repository/android-ndk-r27d-linux.zip
       - run: unzip -q android-ndk-r27d-linux.zip
       - run: make -j2 PLATFORM=simulator TARGET=android NDK_PATH=./android-ndk-r27d
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/simulator/android/epsilon.apk binfiles/binaries/dev/simulator
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
       - uses: actions/upload-artifact@main
         with:
           name: epsilon-android.apk
@@ -220,25 +170,6 @@ jobs:
         with:
           name: epsilon-binpack-n0100.tgz
           path: binpack-n0100.tgz
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r final-output/* binfiles/binaries/dev/n100
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
   n0110:
     runs-on: ubuntu-24.04-arm
     steps:
@@ -266,26 +197,7 @@ jobs:
         with:
           name: epsilon-binpack-n0110.tgz
           path: output/release/device/n0110/binpack-n0110.tgz
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/device/n0110/binpack/* binfiles/binaries/dev/n110
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
-  bootloader:
+  n0110-bootloader:
     runs-on: ubuntu-24.04-arm
     steps:
       - run: |
@@ -303,67 +215,133 @@ jobs:
       - run: make -j2 epsilon.onboarding.beta.A.dfu
       - run: make -j2 epsilon.onboarding.beta.B.dfu
       - run: make -j2 binpack
-      - run: cp output/release/device/bootloader/binpack-bootloader-`git rev-parse HEAD | head -c 7`.tgz output/release/device/bootloader/binpack-bootloader.tgz
-      - run: cp output/release/device/n0110/bootloader.bin output/release/device/bootloader/binpack/
-      - run: cp output/release/device/n0110/bootloader.bin output/release/device/bootloader/
-      - run: cd output/release/device/bootloader && for binary in *.bin; do shasum -a 256 -b binpack/${binary} > binpack/${binary}.sha256;done
-      - run: cd output/release/device/bootloader && tar cvfz binpack-bootloader.tgz binpack/*
+      - run: cp output/release/device/n0110-bootloader/binpack-n0110-bootloader-`git rev-parse HEAD | head -c 7`.tgz output/release/device/n0110-bootloader/binpack-n0110-bootloader.tgz
+      - run: cp output/release/device/n0110/bootloader.bin output/release/device/n0110-bootloader/binpack/
+      - run: cp output/release/device/n0110/bootloader.bin output/release/device/n0110-bootloader/
+      - run: cd output/release/device/n0110-bootloader && for binary in *.bin; do shasum -a 256 -b binpack/${binary} > binpack/${binary}.sha256;done
+      - run: cd output/release/device/n0110-bootloader && tar cvfz binpack-n0110-bootloader.tgz binpack/*
       - uses: actions/upload-artifact@main
         with:
-          name: epsilon-binpack-bootloader.tgz
-          path: output/release/device/bootloader/binpack-bootloader.tgz
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
+          name: epsilon-binpack-n0110-bootloader.tgz
+          path: output/release/device/n0110-bootloader/binpack-n0110-bootloader.tgz
+  n0115-bootloader:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - run: |
+          sudo apt-get update
+          sudo apt-get install build-essential imagemagick libfreetype6-dev libjpeg-dev libpng-dev pkg-config gcc-arm-none-eabi binutils-arm-none-eabi
+      - uses: actions/checkout@main
         with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
+          submodules: 'recursive'
+      - run: make -j2 MODEL=n0115 bootloader
+      - run: make -j2 MODEL=n0115-bootloader epsilon.A.dfu epsilon.B.dfu
+      - run: make -j2 MODEL=n0115-bootloader epsilon.onboarding.A.dfu
+      - run: make -j2 MODEL=n0115-bootloader epsilon.onboarding.B.dfu
+      - run: make -j2 MODEL=n0115-bootloader epsilon.onboarding.update.A.dfu
+      - run: make -j2 MODEL=n0115-bootloader epsilon.onboarding.update.B.dfu
+      - run: make -j2 MODEL=n0115-bootloader epsilon.onboarding.beta.A.dfu
+      - run: make -j2 MODEL=n0115-bootloader epsilon.onboarding.beta.B.dfu
+      - run: make -j2 MODEL=n0115 flasher.light.dfu
+      - run: make -j2 MODEL=n0115 flasher.verbose.dfu
+      - run: make -j2 MODEL=n0115 flasher.verbose.bin
+      - run: make -j2 MODEL=n0115-bootloader binpack
+      - run: cp output/release/device/n0115-bootloader/binpack-n0115-bootloader-`git rev-parse HEAD | head -c 7`.tgz output/release/device/n0115-bootloader/binpack-n0115-bootloader.tgz
+      - run: cp output/release/device/n0115/bootloader.bin output/release/device/n0115-bootloader/binpack/
+      - run: cp output/release/device/n0115/bootloader.bin output/release/device/n0115-bootloader/
+      - run: cp output/release/device/n0115/flasher.verbose.bin output/release/device/n0115-bootloader/
+      - run: cp output/release/device/n0115/flasher.verbose.bin output/release/device/n0115-bootloader/binpack/
+      - run: cp output/release/device/n0115-bootloader/epsilon.onboarding.A.bin output/release/device/n0115-bootloader/binpack/
+      - run: cp output/release/device/n0115-bootloader/epsilon.onboarding.B.bin output/release/device/n0115-bootloader/binpack/
+      - run: cd output/release/device/n0115-bootloader && for binary in *.bin; do shasum -a 256 -b binpack/${binary} > binpack/${binary}.sha256;done
+      - run: cd output/release/device/n0115-bootloader && tar cvfz binpack-n0115-bootloader.tgz binpack/*
+      - uses: actions/upload-artifact@main
+        with:
+          name: epsilon-binpack-n0115-bootloader.tgz
+          path: output/release/device/n0115-bootloader/binpack-n0115-bootloader.tgz
+  publish-binaries:
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref_name == 'alpha-dev' && github.repository == 'AlphaNumworks/Alpha' }}
+    needs: [n0100, n0110, n0110-bootloader, n0115-bootloader]
+    runs-on: ubuntu-latest
+    concurrency: publish-binaries-${{ github.ref_name }}
+    env:
+      CHANNEL: dev
+    steps:
+      - uses: actions/download-artifact@main
+        with:
+          pattern: epsilon-binpack-*
+          path: artifacts
+      - uses: actions/checkout@main
+        with:
+          repository: AlphaNumworks/Alpha-Binaries
+          token: ${{ secrets.ALPHA_BINARIES_TOKEN }}
+          path: binaries
+      # NOTE: [release/dev]->[n0100/n0110/n0115]->[bootloader/slots/firmware/flasher]
+      - name: Sort binaries
         run: |
-          cp -r output/release/device/bootloader/binpack/* binfiles/binaries/dev/n110
-          cd binfiles
+          shopt -s nullglob
+          for pack in artifacts/*/*.tgz; do
+            variant=$(basename "$pack" .tgz); variant=${variant#binpack-}
+            model=${variant%-bootloader}
+            tmp=$(mktemp -d); tar xzf "$pack" -C "$tmp"
+            for f in $(find "$tmp" -type f); do
+              case $(basename "$f") in
+                bootloader.bin*) dir=bootloader ;;
+                flasher.*) dir=flasher ;;
+                *) if [ "$variant" = "$model" ]; then dir=firmware; else dir=slots; fi ;;
+              esac
+              mkdir -p "out/$model/$dir" && cp "$f" "out/$model/$dir/"
+            done
+          done
+          # Only replace folders rebuilt this run: a failed model keeps its previous binaries
+          for d in out/*/*; do
+            dst="binaries/$CHANNEL/${d#out/}"
+            rm -rf "$dst" && mkdir -p "$(dirname "$dst")" && cp -r "$d" "$dst"
+          done
+          find "binaries/$CHANNEL" -type f | sort
+      - name: Write manifest
+        working-directory: binaries/${{ env.CHANNEL }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          paths = {
+              'bootloader': 'bootloader/bootloader.bin',
+              'slotA': 'slots/epsilon.onboarding.A.bin',
+              'slotB': 'slots/epsilon.onboarding.B.bin',
+              'internal': 'firmware/epsilon.onboarding.en.internal.bin',
+          }
+          manifest = {'version': os.environ['GITHUB_SHA'][:7]}
+          for model in ('n0100', 'n0110', 'n0115'):
+              files = {role: f'{model}/{path}' for role, path in paths.items() if os.path.isfile(f'{model}/{path}')}
+              if files:
+                  manifest[model] = files
+          with open('manifest.json', 'w') as out:
+              json.dump(manifest, out, indent=2)
+          print(json.dumps(manifest, indent=2))
+          EOF
+      - name: Push binaries
+        run: |
+          cd binaries
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
+          git diff --cached --quiet && exit 0
+          git commit -m "$CHANNEL: AlphaNumworks/Alpha@${GITHUB_SHA::7}"
+          git pull --rebase
           git push
   windows:
     runs-on: windows-latest
     defaults:
-       run:
-         shell: msys2 {0}
+      run:
+        shell: msys2 {0}
     steps:
       - uses: msys2/setup-msys2@v2
       - uses: actions/checkout@main
         with:
           submodules: 'recursive'
-      - run: pacman -S --noconfirm mingw-w64-x86_64-gcc mingw-w64-x86_64-freetype mingw-w64-x86_64-pkg-config make mingw-w64-x86_64-python3 mingw-w64-x86_64-libjpeg-turbo mingw-w64-x86_64-libpng git
+      - run: pacman -S --noconfirm mingw-w64-x86_64-gcc mingw-w64-x86_64-freetype mingw-w64-x86_64-pkg-config make mingw-w64-x86_64-python mingw-w64-x86_64-libjpeg-turbo mingw-w64-x86_64-libpng git
       - run: make -j2 PLATFORM=simulator
       - run: make -j2 PLATFORM=simulator test.exe
       - run: cmd /c output\release\simulator\windows\test.exe --headless
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/simulator/windows/epsilon.exe binfiles/binaries/dev/simulator
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
       - uses: actions/upload-artifact@main
         with:
           name: epsilon-windows.exe
@@ -385,25 +363,6 @@ jobs:
       - run: make -j2 PLATFORM=simulator TARGET=web
       - run: make -j2 PLATFORM=simulator TARGET=web test.js
       - run: node output/release/simulator/web/test.js --headless
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/simulator/web/epsilon.zip binfiles/binaries/dev/simulator
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
       - uses: actions/upload-artifact@main
         with:
           name: epsilon-web.zip
@@ -420,25 +379,6 @@ jobs:
       - run: make -j2 PLATFORM=simulator
       - run: make -j2 PLATFORM=simulator test.bin
       - run: output/release/simulator/linux/test.bin --headless
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/simulator/linux/epsilon.bin binfiles/binaries/dev/simulator
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
       - uses: actions/upload-artifact@main
         with:
           name: epsilon-linux.bin
@@ -461,25 +401,6 @@ jobs:
         with:
           name: epsilon-macos.zip
           path: output/release/simulator/macos/epsilon.app
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/simulator/macos/epsilon.app binfiles/binaries/dev/simulator
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
   ios:
     if: github.event.inputs.triggerIos == 'yes' || github.event.inputs.triggerIos == ''
     runs-on: macos-14 # TODO: Fix for macos-latest runners
@@ -497,25 +418,6 @@ jobs:
         with:
           name: epsilon-ios.ipa
           path: output/release/simulator/ios/epsilon.ipa
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon' }}
-        uses: actions/checkout@main
-        with:
-          repository: Yaya-Cout/Upsilon-binfiles
-          ref: 'main'
-          token:  ${{ secrets.PAT_UPSILON_BINFILES }}
-          path: 'binfiles'
-      # TODO: Handle git conflicts using rebase
-      - name: Upload binary files to website
-        if: ${{ github.event_name == 'push' && github.ref_name == 'upsilon-dev' && github.repository == 'UpsilonNumworks/Upsilon'}}
-        run: |
-          cp -r output/release/simulator/ios/epsilon.ipa binfiles/binaries/dev/simulator
-          cd binfiles
-          git add -A
-          git config --global user.email "ci@github.com"
-          git config --global user.name "GitHub Upsilon CI"
-          git pull
-          git commit -m "Update from CI"
-          git push
 
 env:
   ACCEPT_OFFICIAL_TOS: 1

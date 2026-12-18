@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for Upsilon
+about: Suggest an idea for Alpha
 title: ''
 labels: 'Status: Triage, Type: Feature'
 assignees: ''

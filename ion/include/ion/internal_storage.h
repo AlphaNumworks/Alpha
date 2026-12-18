@@ -7,12 +7,22 @@
 
 namespace Ion {
 
-/* Storage : | Magic |             Record1                 |            Record2                  | ... | Magic |
+/**
+ * Storage : | Magic |                       Record1                         |                          Record2                      | ... | Magic |
  *           | Magic | Size1(uint16_t) | FullName1 | Body1 | Size2(uint16_t) | FullName2 | Body2 | ... | Magic |
  *
- * A record's fullName is baseName.extension. */
+ * A record's fullName is baseName.extension.
+ *
+ * There is no longer Lockv in record cuz of Epsilon and Upsilon workshop.
+ * Alpha cannot be only available for python transfer on its own site.
+ * 
+ * Instead, a lock.meta file should be created at the very root of the storage :
+ * Its a vector of CRC32 hashed name matching with lockv.
+ * Inaccessible in exam mode by default, skipped by iterator
+ */
 
 class StorageDelegate;
+class LockTable;
 
 class InternalStorage {
 public:
@@ -72,6 +82,7 @@ public:
     Data value() const;
     ErrorStatus setValue(Data data);
     void destroy();
+    uint32_t fullNameCRC32() const { return m_fullNameCRC32; };
   private:
     Record(const char * basename, int basenameLength, const char * extension, int extensionLength);
     uint32_t m_fullNameCRC32;
@@ -95,8 +106,8 @@ public:
   static bool FullNameHasExtension(const char * fullName, const char * extension, size_t extensionLength);
 
   // Record creation
-  Record::ErrorStatus createRecordWithFullName(const char * fullName, const void * data, size_t size);
-  Record::ErrorStatus createRecordWithExtension(const char * baseName, const char * extension, const void * data, size_t size);
+  Record::ErrorStatus createRecordWithFullName(const char * fullName, const void * data, size_t size, bool lockable = false);
+  Record::ErrorStatus createRecordWithExtension(const char * baseName, const char * extension, const void * data, size_t size, bool lockable = false);
 
   // Record getters
   bool hasRecord(Record r) { return pointerOfRecord(r) != nullptr; }
@@ -110,6 +121,8 @@ public:
   void destroyAllRecords();
   void destroyRecordWithBaseNameAndExtension(const char * baseName, const char * extension);
   void destroyRecordsWithExtension(const char * extension);
+  void lockRecords();
+  void unlockRecords();
 
   // Useful
   static bool FullNameCompliant(const char * name);
@@ -136,23 +149,29 @@ protected:
     char * m_recordStart;
   };
   RecordIterator begin() const {
-    if (sizeOfRecordStarting((char *)m_buffer) == 0) {
+    char * first = (char *)m_buffer + m_lockOffset;
+    if (sizeOfRecordStarting(first) == 0) {
       return nullptr;
     }
-    return RecordIterator((char *)m_buffer);
+    return RecordIterator(first);
   };
   RecordIterator end() const { return RecordIterator(nullptr); }
 
 private:
+  friend class LockTable;
+
   constexpr static uint32_t Magic = 0xEE0BDDBA;
   constexpr static size_t k_maxRecordSize = (1 << sizeof(record_size_t)*8);
 
   /* Getters/Setters on recordID */
-  const char * fullNameOfRecord(const Record record);
+  const char *        fullNameOfRecord(const Record record);
   Record::ErrorStatus setFullNameOfRecord(const Record record, const char * fullName);
   Record::ErrorStatus setBaseNameWithExtensionOfRecord(const Record record, const char * baseName, const char * extension);
-  Record::Data valueOfRecord(const Record record);
+  Record::Data        valueOfRecord(const Record record);
   Record::ErrorStatus setValueOfRecord(const Record record, Record::Data data);
+  Record::ErrorStatus appendToRecord(const Record record, const void * bytes, size_t size);
+
+  bool applyLockable(const Record record, bool lockable);
 
   /* Overriders */
   size_t overrideSizeAtPosition(char * position, record_size_t size);
@@ -171,13 +190,14 @@ private:
 
   Record privateRecordAndExtensionOfRecordBaseNamedWithExtensions(const char * baseName, const char * const extensions[], size_t numberOfExtensions, const char * * extensionResult = nullptr, int baseNameLength = -1);
 
-  uint32_t m_magicHeader;
-  char m_buffer[k_storageSize];
-  uint32_t m_magicFooter;
+  uint32_t          m_magicHeader;
+  char              m_buffer[k_storageSize];
+  uint32_t          m_magicFooter;
   StorageDelegate * m_delegate;
+  uint32_t          m_lockOffset;
 protected:
-  mutable Record m_lastRecordRetrieved;
-  mutable char * m_lastRecordRetrievedPointer;
+  mutable Record    m_lastRecordRetrieved;
+  mutable char *    m_lastRecordRetrievedPointer;
 };
 
 /* Some apps memoize records and need to be notified when a record might have
