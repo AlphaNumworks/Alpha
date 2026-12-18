@@ -110,7 +110,7 @@ mp_obj_t modalpha_app_run(
         ts = Ion::Timing::millis() / 1000.0;
 
         modalpha_keyboard_update(thus->keyboard);
-        mp_handle_pending(true);
+        mp_handle_pending(MP_HANDLE_PENDING_CALLBACKS_AND_EXCEPTIONS);
 
         scene = modalpha_scenemgr_current(thus->scenemgr);
 

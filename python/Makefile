@@ -20,6 +20,7 @@ py_src = $(addprefix python/src/py/,\
   nlrxtensa.c \
   nlrrv32.c \
   nlrrv64.c \
+  nlrloong64.c \
   nlrsetjmp.c \
   malloc.c \
   gc.c \
@@ -109,6 +110,7 @@ py_src = $(addprefix python/src/py/,\
   objstr.c \
   objstrunicode.c \
   objstringio.c \
+  objtemplate.c \
   objtuple.c \
   objtype.c \
   objzip.c \
@@ -127,10 +129,12 @@ py_src = $(addprefix python/src/py/,\
   modmath.c \
   modcmath.c \
   modmicropython.c \
+  modstring.c \
   modstruct.c \
   modsys.c \
   moderrno.c \
   modthread.c \
+  modweakref.c \
   vm.c \
   bc.c \
   showbc.c \
