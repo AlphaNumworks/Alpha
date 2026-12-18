@@ -45,10 +45,10 @@ fi
 
 # ALPHA_BUILD is set by the Dockerfile
 if [ -z "${ALPHA_BUILD:-}" ]; then
-  docker build -t alpha-build scripts || exit 1
+  docker build --network host -t alpha-build scripts || exit 1
   tty=()
   [ -t 0 ] && [ -t 1 ] && tty=(-it)
-  exec docker run --rm --init "${tty[@]}" -u "$(id -u):$(id -g)" -v "$PWD:$PWD" -w "$PWD" alpha-build scripts/build-release.sh "$@"
+  exec docker run --rm --init --network host "${tty[@]}" -u "$(id -u):$(id -g)" -v "$PWD:$PWD" -w "$PWD" alpha-build scripts/build-release.sh "$@"
 fi
 
 version=$(git rev-parse HEAD | head -c 7)

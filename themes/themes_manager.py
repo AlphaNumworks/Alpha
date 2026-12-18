@@ -25,7 +25,7 @@ def check_git_remote(remote_url):
         output = subprocess.check_output(["git", "ls-remote", remote_url], env=dict(os.environ, GIT_ASKPASS="/bin/true"), stderr=subprocess.PIPE)
         return True
     except subprocess.CalledProcessError:
-        print("ERROR: Invalid remote " + remote_url + "!", file=os.stderr)
+        print("ERROR: Invalid remote " + remote_url + "!", file=sys.stderr)
         return False
 
 
