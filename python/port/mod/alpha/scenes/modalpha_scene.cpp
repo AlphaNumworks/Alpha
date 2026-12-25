@@ -66,6 +66,7 @@ mp_obj_t modalpha_scene_render(
     mp_obj_t thus_obj
 )
 {
+    modalpha_scene_mark_clean(thus_obj);
     return mp_const_none;
 }
 
