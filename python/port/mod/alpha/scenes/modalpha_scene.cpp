@@ -2,6 +2,7 @@ extern "C" {
     #include "py/runtime.h"
     #include "modalpha_scene.h"
     #include <py/obj.h>
+    #include "mod/alpha/events/bus/modalpha_eventbus.h"
 }
 
 typedef struct modalpha_scene_obj_s {
@@ -81,6 +82,9 @@ mp_obj_t modalpha_scene_on_dispose(
     mp_obj_t app_obj
 )
 {
-    // clear event bus of app
+    mp_obj_t events = mp_load_attr(app_obj, MP_QSTR_events);
+
+    modalpha_eventbus_clear(events);
+
     return mp_const_none;
 }
