@@ -26,7 +26,7 @@ mp_obj_t modalpha_scene_make_new(
     return MP_OBJ_FROM_PTR(thus);
 }
 
-mp_obj_t modalpha_scene_make_dirty(
+mp_obj_t modalpha_scene_mark_dirty(
     mp_obj_t thus_obj
 )
 {
@@ -75,6 +75,7 @@ mp_obj_t modalpha_scene_on_start(
     mp_obj_t app_obj
 )
 {
+    modalpha_scene_mark_dirty(thus_obj);
     return mp_const_none;
 }
 
