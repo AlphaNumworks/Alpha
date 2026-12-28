@@ -38,7 +38,7 @@ static SpriteDrawData prepare_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
 }
 
 // draw the sprite in the given rect && blend it with the others pixels
-static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect)
+static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect, int scale)
 {
     KDColor pixels[256];
 
@@ -58,11 +58,18 @@ static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect)
 }
 
 // python interface: draw one sprite
-mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
+mp_obj_t modalpha_draw_sprite(size_t nargs, const mp_obj_t *args)
+// mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
 {
+    mp_obj_t nameo = args[0];
+    mp_obj_t xo = args[1];
+    mp_obj_t yo = args[2];
+
+    int scaleo = nargs > 3 ? mp_obj_get_int(args[3]) : 1;
+
     SpriteDrawData sprite = prepare_sprite(nameo, xo, yo);
     MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
-    draw_sprite_basic(sprite.data, sprite.rect);
+    draw_sprite_basic(sprite.data, sprite.rect, scaleo);
     return mp_const_none;
 }
 
@@ -79,7 +86,7 @@ mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
     while ((item = mp_iternext(iterator)) != MP_OBJ_STOP_ITERATION) {
         mp_obj_get_array_fixed_n(item, 3, &args);
         SpriteDrawData sprite = prepare_sprite(args[0], args[1], args[2]);
-        draw_sprite_basic(sprite.data, sprite.rect);
+        draw_sprite_basic(sprite.data, sprite.rect, 1);
     }
     return mp_const_none;
 }
