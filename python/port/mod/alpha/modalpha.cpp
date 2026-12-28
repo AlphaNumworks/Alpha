@@ -16,10 +16,11 @@ mp_obj_t modalpha___init__() {
 struct SpriteDrawData {
     Sprites::Sprite::Data data;
     KDRect rect;
+    unsigned int scale;
 };
 
 // resolve the sprite and its destination
-static SpriteDrawData prepare_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
+static SpriteDrawData prepare_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo, unsigned int scaleo)
 {
     size_t len;
     const char * name = mp_obj_str_get_data(nameo, &len);
@@ -34,24 +35,27 @@ static SpriteDrawData prepare_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
     int x = mp_obj_get_int(xo);
     int y = mp_obj_get_int(yo);
 
-    return {s.value(), KDRect(x, y, 16, 16)};
+    return {s.value(), KDRect(x, y, 16 * scaleo, 16 * scaleo), scaleo};
 }
 
 // draw the sprite in the given rect && blend it with the others pixels
 static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect, int scale)
 {
-    KDColor pixels[256];
+    size_t buffer_size = 16 * scale * 16 * scale;
+    KDColor pixels[buffer_size];
 
     KDIonContext::sharedContext()->getPixels(rect, pixels);
 
     KDColor c1;
     KDColor c2;
     uint8_t a;
-    for (size_t i = 0; i < 256; ++i) {
+    for (size_t i = 0; i < buffer_size; ++i) {
         c1 = pixels[i];
-        c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[i]);
+        c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[(unsigned int)(i / (scale * scale))]);
         a = (uint8_t)((((uint8_t*)d.buffer)[i]) & 0x03);
+
         pixels[i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
+
     }
 
     KDIonContext::sharedContext()->fillRectWithPixels(rect, pixels, nullptr);
@@ -65,9 +69,12 @@ mp_obj_t modalpha_draw_sprite(size_t nargs, const mp_obj_t *args)
     mp_obj_t xo = args[1];
     mp_obj_t yo = args[2];
 
-    int scaleo = nargs > 3 ? mp_obj_get_int(args[3]) : 1;
+    unsigned int scaleo = nargs > 3 ? (unsigned int)mp_obj_get_int(args[3]) : 1u;
 
-    SpriteDrawData sprite = prepare_sprite(nameo, xo, yo);
+    // Plus que 4 = big memory boum ??
+    if (scaleo > 4) scaleo = 4;
+
+    SpriteDrawData sprite = prepare_sprite(nameo, xo, yo, scaleo);
     MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
     draw_sprite_basic(sprite.data, sprite.rect, scaleo);
     return mp_const_none;
@@ -85,7 +92,7 @@ mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
     MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
     while ((item = mp_iternext(iterator)) != MP_OBJ_STOP_ITERATION) {
         mp_obj_get_array_fixed_n(item, 3, &args);
-        SpriteDrawData sprite = prepare_sprite(args[0], args[1], args[2]);
+        SpriteDrawData sprite = prepare_sprite(args[0], args[1], args[2], 1);
         draw_sprite_basic(sprite.data, sprite.rect, 1);
     }
     return mp_const_none;
