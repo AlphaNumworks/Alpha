@@ -49,26 +49,31 @@ static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect, int scale)
     KDColor c1;
     KDColor c2;
     uint8_t a;
-    for (size_t y = 0; y < 16; ++y) {
-        for (size_t x = 0; x < 16; ++x) {
-            // Semble un peu lent...
-            a = (uint8_t)((((uint8_t*)d.buffer)[y * 16 + x]) & 0x03);
-            if (a == 0) continue;
-            c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[y * 16 + x]);
-            for (size_t j = 0; j < scale; ++j) {
-                for (size_t i = 0; i < scale; ++i) {
-                    c1 = pixels[(y * scale + j) * (16 * scale) + x * scale + i];
-                    pixels[(y * scale + j) * (16 * scale) + x * scale + i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
+
+    // Au cas ou pour scale=1 on va dans l'ancienne boucle
+    if (scale > 1) {
+        for (size_t y = 0; y < 16; ++y) {
+            for (size_t x = 0; x < 16; ++x) {
+                // Semble un peu lent...
+                a = (uint8_t)((((uint8_t*)d.buffer)[y * 16 + x]) & 0x03);
+                if (a == 0) continue;
+                c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[y * 16 + x]);
+                for (size_t j = 0; j < scale; ++j) {
+                    for (size_t i = 0; i < scale; ++i) {
+                        c1 = pixels[(y * scale + j) * (16 * scale) + x * scale + i];
+                        pixels[(y * scale + j) * (16 * scale) + x * scale + i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
+                    }
                 }
             }
         }
+    } else {
+        for (size_t i = 0; i < buffer_size; ++i) {
+            c1 = pixels[i];
+            c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[i]);
+            a = (uint8_t)((((uint8_t*)d.buffer)[i]) & 0x03);
+            pixels[i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
+        }
     }
-    // for (size_t i = 0; i < buffer_size; ++i) {
-    //     c1 = pixels[i];
-    //     c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[i]);
-    //     a = (uint8_t)((((uint8_t*)d.buffer)[i]) & 0x03);
-    //     pixels[i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
-    // }
 
     KDIonContext::sharedContext()->fillRectWithPixels(rect, pixels, nullptr);
 }
