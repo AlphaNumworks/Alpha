@@ -14,6 +14,19 @@ typedef struct modalpha_eventbus_obj_s {
 
 } modalpha_eventbus_obj_t;
 
+mp_obj_t modalpha_eventbus_clear(
+    mp_obj_t thus_obj
+)
+{
+    modalpha_eventbus_obj_t* thus = (modalpha_eventbus_obj_t*)MP_OBJ_FROM_PTR(thus_obj);
+
+    // NOTE: Load clear method then clear the list of subscribers
+    mp_obj_t loader[2];
+    mp_load_method(thus->subs, MP_QSTR_clear, loader);
+    mp_call_method_n_kw(0, 0, loader);
+    return mp_const_none;
+}
+
 mp_obj_t modalpha_eventbus_make_new(
     const mp_obj_type_t *type,
     size_t         n_args,
