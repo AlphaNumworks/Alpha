@@ -6,6 +6,9 @@
 #include "kandinsky/rect.h"
 #include <escher/palette.h>
 
+#include "ion/src/simulator/shared/window.h"
+#include <ion/timing.h>
+
 extern "C" {
     #include "py/misc.h"
 }
@@ -28,11 +31,68 @@ namespace Sprites
         // Aha
     }
 
+    // recursivelly clear the background but not the excluded rects
+    static void clearBackground(KDContext *ctx, KDRect rect,
+        const KDRect *excluded, int count)
+    {
+        if (rect.isEmpty())
+            return;
+
+        if (count == 0) {
+            ctx->fillRect(rect, Palette::GrayBright);
+            return;
+        }
+
+        KDRect cut = rect.intersectedWith(excluded[0]);
+
+        if (cut.isEmpty()) {
+            clearBackground(ctx, rect, excluded + 1, count - 1);
+            return;
+        }
+
+        KDRect parts[] = {
+            KDRect(rect.x(), rect.y(),
+                rect.width(), cut.y() - rect.y()),
+
+            KDRect(rect.x(), cut.bottom() + 1,
+                rect.width(), rect.bottom() - cut.bottom()),
+
+            KDRect(rect.x(), cut.y(),
+                cut.x() - rect.x(), cut.height()),
+
+            KDRect(cut.right() + 1, cut.y(),
+                rect.right() - cut.right(), cut.height())
+        };
+
+        for (const KDRect &part : parts)
+            clearBackground(ctx, part, excluded + 1, count - 1);
+    }
+
     void CanvaView::drawRect(KDContext * ctx, KDRect rect) const
     {
         KDCoordinate h = m_pixelCellSize / 2;
 
-        ctx->fillRect(rect, Palette::GrayBright);
+        //  to get the size of the font
+        const auto *font = KDFont::ItalicSmallFont;
+
+        // tab of everything that should not be cleared
+        const KDRect excluded[] = {
+            canvasRect(KDRect(0, 0, 16, 16)), // canva itslef
+            KDRect(k_paletteOffsetX, 0, 112, 112), // palette
+            KDRect(k_previewOffsetX - 1, k_previewOffsetY - 1, 18, 18), // preview 
+            KDRect(KDPoint(k_previewOffsetX, k_previewOffsetY - 15), font->stringSize("prwv")), // preview text
+            KDRect(KDPoint(k_previewOffsetX + 80, k_previewOffsetY), font->stringSize("x: 00")), // coords x 
+            KDRect(KDPoint(k_previewOffsetX + 80, k_previewOffsetY + 15), font->stringSize("y: 00")), // coords y
+            toolCell(Tool::Pix),// Tools (return KDRect)
+            toolCell(Tool::Rect),
+            toolCell(Tool::Circle)
+        };
+
+        // NOTE: Clear background of everything that is not the canvas, palette, preview, coordinates or tools
+        clearBackground(ctx, rect, excluded, sizeof(excluded) / sizeof(excluded[0]));
+
+        Ion::Simulator::Window::refresh();
+        Ion::Timing::msleep(150);
 
         // NOTE: Draw editor
         for (int y = 0; y < k_numberOfPixels; ++y) {
