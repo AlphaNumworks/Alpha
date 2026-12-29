@@ -1,25 +1,25 @@
 #include <quiz.h>
 #include "execution_environment.h"
 
-QUIZ_CASE(python_alpha_import) {
+QUIZ_CASE(python_mage_import) {
   TestExecutionEnvironment env = init_environnement();
   assert_command_execution_fails(env, "Scene()");
-  assert_command_execution_succeeds(env, "from alpha import *");
+  assert_command_execution_succeeds(env, "from mage import *");
   assert_command_execution_succeeds(env, "Scene()");
   deinit_environment();
 
   env = init_environnement();
-  assert_command_execution_succeeds(env, "import alpha");
-  assert_command_execution_succeeds(env, "alpha.SceneManager()");
-  assert_command_execution_succeeds(env, "alpha.Keyboard()");
-  assert_command_execution_succeeds(env, "alpha.EventBus()");
-  assert_command_execution_succeeds(env, "alpha.Event('x')");
+  assert_command_execution_succeeds(env, "import mage");
+  assert_command_execution_succeeds(env, "mage.SceneManager()");
+  assert_command_execution_succeeds(env, "mage.Keyboard()");
+  assert_command_execution_succeeds(env, "mage.EventBus()");
+  assert_command_execution_succeeds(env, "mage.Event('x')");
   deinit_environment();
 }
 
-QUIZ_CASE(python_alpha_scene) {
+QUIZ_CASE(python_mage_scene) {
   assert_script_execution_succeeds(
-    "from alpha import Scene\n"
+    "from mage import Scene\n"
     "s = Scene()\n"
     "print(s.is_dirty())\n"
     "s.mark_clean()\n"
@@ -28,12 +28,12 @@ QUIZ_CASE(python_alpha_scene) {
     "print(s.is_dirty())\n",
     "True\nFalse\nTrue\n");
   // Scene() takes no argument
-  assert_script_execution_fails("from alpha import Scene\nScene(1)");
+  assert_script_execution_fails("from mage import Scene\nScene(1)");
 }
 
-QUIZ_CASE(python_alpha_scenemanager) {
+QUIZ_CASE(python_mage_scenemanager) {
   assert_script_execution_succeeds(
-    "from alpha import Scene, SceneManager\n"
+    "from mage import Scene, SceneManager\n"
     "log = []\n"
     "class S(Scene):\n"
     "  n = 0\n"
@@ -58,22 +58,22 @@ QUIZ_CASE(python_alpha_scenemanager) {
     "None\nTrue\nTrue\nTrue\nTrue\n"
     "['start1:x', 'start2:None', 'dispose2:y', 'dispose1:z', 'start3:z']\n");
   // pop on an empty manager raises
-  assert_script_execution_fails("from alpha import SceneManager\nSceneManager().pop()");
+  assert_script_execution_fails("from mage import SceneManager\nSceneManager().pop()");
 }
 
-QUIZ_CASE(python_alpha_event) {
+QUIZ_CASE(python_mage_event) {
   assert_script_execution_succeeds(
-    "from alpha import Event\n"
+    "from mage import Event\n"
     "e = Event('hit', x=1, y=2)\n"
     "print(e.type)\n"
     "print(e.data['x'], e.data['y'])\n",
     "hit\n1 2\n");
-  assert_script_execution_fails("from alpha import Event\nEvent()");
+  assert_script_execution_fails("from mage import Event\nEvent()");
 }
 
-QUIZ_CASE(python_alpha_eventbus) {
+QUIZ_CASE(python_mage_eventbus) {
   assert_script_execution_succeeds(
-    "from alpha import EventBus\n"
+    "from mage import EventBus\n"
     "bus = EventBus()\n"
     "got = []\n"
     "bus.subscribe(lambda e: got.append('low'), 'a', priority=5)\n"
@@ -87,12 +87,12 @@ QUIZ_CASE(python_alpha_eventbus) {
     "a 7\n['high', 'low', 'high']\n");
 }
 
-QUIZ_CASE(python_alpha_keyboard) {
+QUIZ_CASE(python_mage_keyboard) {
   assert_script_execution_succeeds(
-    "from alpha import Keyboard\n"
+    "from mage import Keyboard\n"
     "k = Keyboard()\n"
     "k.update()\n"
     "print(k.press(0), k.release(0))\n",
     "False False\n");
-  assert_script_execution_fails("from alpha import Keyboard\nKeyboard(1)");
+  assert_script_execution_fails("from mage import Keyboard\nKeyboard(1)");
 }

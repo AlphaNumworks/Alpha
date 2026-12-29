@@ -4,11 +4,11 @@
 #include "apps/sprites/sprite/sprite.h"
 
 extern "C" {
-    #include "modalpha.h"
+    #include "modmage.h"
     #include "py/runtime.h"
 }
 
-mp_obj_t modalpha___init__() {
+mp_obj_t modmage___init__() {
     return mp_const_none;
 }
 
@@ -58,7 +58,7 @@ static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect)
 }
 
 // python interface: draw one sprite
-mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
+mp_obj_t modmage_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
 {
     SpriteDrawData sprite = prepare_sprite(nameo, xo, yo);
     MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
@@ -67,7 +67,7 @@ mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
 }
 
 // python interface: draw a list of sprites
-mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
+mp_obj_t modmage_draw_sprites(mp_obj_t sprites)
 {
     mp_obj_iter_buf_t iterBuffer;
     mp_obj_t iterator = mp_getiter(sprites, &iterBuffer);
@@ -84,7 +84,7 @@ mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
     return mp_const_none;
 }
 
-mp_obj_t modalpha_list_sprites(void)
+mp_obj_t modmage_list_sprites(void)
 {
     mp_obj_t l = mp_obj_new_list(0, nullptr);
     Sprites::Sprite s;

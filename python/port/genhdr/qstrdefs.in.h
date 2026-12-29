@@ -540,16 +540,16 @@ Q(ht)
 Q(isvisible)
 Q(colormode)
 
-// Alpha::KNW QSTRs
-Q(alpha)
+// Mage::KNW QSTRs
+Q(mage)
 
-// Alpha keyboard QSTRs
+// Mage keyboard QSTRs
 Q(Keyboard)
 Q(update)
 Q(release)
 Q(press)
 
-// Alpha App QSTRs
+// Mage App QSTRs
 Q(App)
 Q(run)
 Q(scenes)
@@ -557,7 +557,7 @@ Q(keyboard)
 Q(events)
 Q(set_tickrate)
 
-// Alpha Scene QSTRs
+// Mage Scene QSTRs
 Q(Scene)
 Q(is_dirty)
 Q(mark_dirty)
@@ -567,25 +567,25 @@ Q(on_dispose)
 Q(update)
 Q(render)
 
-// Alpha SceneManager QSTRs
+// Mage SceneManager QSTRs
 Q(SceneManager)
 Q(push)
 Q(pop)
 Q(current)
 Q(change)
 
-// Alpha Event QSTRs
+// Mage Event QSTRs
 Q(Event)
 Q(type)
 Q(data)
 
-// Alpha EventBus QSTRs
+// Mage EventBus QSTRs
 Q(EventBus)
 Q(dispatch)
 Q(subscribe)
 Q(priority)
 
-// Alpha sprite QSTRs
+// Mage sprite QSTRs
 Q(draw_sprite)
 Q(draw_sprites)
 Q(list_sprites)

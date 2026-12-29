@@ -65,9 +65,9 @@ extern const struct _mp_obj_module_t modturtle_module;
 #undef MODULE_DEF_MP_QSTR_TURTLE
 #define MODULE_DEF_MP_QSTR_TURTLE { MP_ROM_QSTR(MP_QSTR_turtle), MP_ROM_PTR(&modturtle_module) },
 
-extern const struct _mp_obj_module_t modalpha_module;
-#undef MODULE_DEF_MP_QSTR_ALPHA
-#define MODULE_DEF_MP_QSTR_ALPHA { MP_ROM_QSTR(MP_QSTR_alpha), MP_ROM_PTR(&modalpha_module) },
+extern const struct _mp_obj_module_t modmage_module;
+#undef MODULE_DEF_MP_QSTR_MAGE
+#define MODULE_DEF_MP_QSTR_MAGE { MP_ROM_QSTR(MP_QSTR_mage), MP_ROM_PTR(&modmage_module) },
 
 #if !defined(INCLUDE_ULAB)
 
@@ -85,7 +85,7 @@ extern const struct _mp_obj_module_t modalpha_module;
     MODULE_DEF_MP_QSTR_TIME \
     MODULE_DEF_MP_QSTR_OS \
     MODULE_DEF_MP_QSTR_TURTLE \
-    MODULE_DEF_MP_QSTR_ALPHA
+    MODULE_DEF_MP_QSTR_MAGE
 #else
 extern const struct _mp_obj_module_t ulab_user_cmodule;
 #undef MODULE_DEF_MP_QSTR_ULAB
@@ -105,7 +105,7 @@ extern const struct _mp_obj_module_t ulab_user_cmodule;
     MODULE_DEF_MP_QSTR_TIME \
     MODULE_DEF_MP_QSTR_OS \
     MODULE_DEF_MP_QSTR_TURTLE \
-    MODULE_DEF_MP_QSTR_ALPHA \
+    MODULE_DEF_MP_QSTR_MAGE \
     MODULE_DEF_MP_QSTR_ULAB
 #endif
 // MICROPY_REGISTERED_MODULES

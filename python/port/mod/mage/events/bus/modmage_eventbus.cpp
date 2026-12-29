@@ -2,19 +2,19 @@ extern "C" {
     #include "py/misc.h"
     #include "py/runtime.h"
     #include "py/obj.h"
-    #include "modalpha_eventbus.h"
+    #include "modmage_eventbus.h"
 }
 
-extern mp_obj_type_t modalpha_event_type;
+extern mp_obj_type_t modmage_event_type;
 
-typedef struct modalpha_eventbus_obj_s {
+typedef struct modmage_eventbus_obj_s {
 
     mp_obj_base_t base;
     mp_obj_t      subs;
 
-} modalpha_eventbus_obj_t;
+} modmage_eventbus_obj_t;
 
-mp_obj_t modalpha_eventbus_make_new(
+mp_obj_t modmage_eventbus_make_new(
     const mp_obj_type_t *type,
     size_t         n_args,
     size_t         n_kwargs,
@@ -23,13 +23,13 @@ mp_obj_t modalpha_eventbus_make_new(
 {
     mp_arg_check_num(n_args, n_kwargs, 0, 0, false);
 
-    modalpha_eventbus_obj_t *thus = mp_obj_malloc(modalpha_eventbus_obj_t, type);
+    modmage_eventbus_obj_t *thus = mp_obj_malloc(modmage_eventbus_obj_t, type);
 
     thus->subs = mp_obj_new_list(0, (mp_obj_t*)0);
     return MP_OBJ_FROM_PTR(thus);
 }
 
-mp_obj_t modalpha_eventbus_dispatch(
+mp_obj_t modmage_eventbus_dispatch(
     size_t n_args,
     const mp_obj_t *args,
     mp_map_t *kwargs
@@ -37,7 +37,7 @@ mp_obj_t modalpha_eventbus_dispatch(
 {
     size_t n_kw = kwargs ? kwargs->used : 0;
     mp_obj_t kkwargs[1 + 2 * n_kw];
-    modalpha_eventbus_obj_t *bus = (modalpha_eventbus_obj_t*)MP_OBJ_FROM_PTR(args[0]);
+    modmage_eventbus_obj_t *bus = (modmage_eventbus_obj_t*)MP_OBJ_FROM_PTR(args[0]);
 
     kkwargs[0] = args[1];
     size_t k = 1;
@@ -49,7 +49,7 @@ mp_obj_t modalpha_eventbus_dispatch(
             }
         }
     }
-    mp_obj_t event = mp_call_function_n_kw(MP_OBJ_FROM_PTR(&modalpha_event_type), 1, n_kw, kkwargs);
+    mp_obj_t event = mp_call_function_n_kw(MP_OBJ_FROM_PTR(&modmage_event_type), 1, n_kw, kkwargs);
 
     size_t len;
     mp_obj_t *items;
@@ -78,20 +78,20 @@ mp_obj_t modalpha_eventbus_dispatch(
     return event;
 }
 
-mp_obj_t modalpha_sub_priority(
+mp_obj_t modmage_sub_priority(
     mp_obj_t sub
 )
 {
     return mp_obj_subscr(sub, MP_OBJ_NEW_SMALL_INT(0), MP_OBJ_SENTINEL);
 }
 
-mp_obj_t modalpha_eventbus_subscribe(
+mp_obj_t modmage_eventbus_subscribe(
     size_t n_args,
     const mp_obj_t *pos_args,
     mp_map_t *kw_args
 )
 {
-    modalpha_eventbus_obj_t *thus = (modalpha_eventbus_obj_t*)MP_OBJ_TO_PTR(pos_args[0]);
+    modmage_eventbus_obj_t *thus = (modmage_eventbus_obj_t*)MP_OBJ_TO_PTR(pos_args[0]);
     mp_obj_t fn = pos_args[1];
     mp_obj_t names = mp_obj_new_tuple(n_args - 2, pos_args + 2);
 
@@ -112,7 +112,7 @@ mp_obj_t modalpha_eventbus_subscribe(
     mp_obj_t dest[4];
     mp_load_method(thus->subs, MP_QSTR_sort, dest);
     dest[2] = MP_OBJ_NEW_QSTR(MP_QSTR_key);
-    dest[3] = MP_OBJ_FROM_PTR(&modalpha_sub_priority_obj);
+    dest[3] = MP_OBJ_FROM_PTR(&modmage_sub_priority_obj);
     mp_call_method_n_kw(0, 1, dest);
 
     return pos_args[0];

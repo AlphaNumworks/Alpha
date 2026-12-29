@@ -68,13 +68,12 @@ QUIZ_CASE(variable_box_controller) {
       expectedVariables,
       sizeof(expectedVariables) / sizeof(const char *));
 
-  const char * expectedAlpha[] = {
-    "all()",
-    "alpha"
+  const char * expectedMage[] = {
+    "mage"
   };
   assert_variables_are(
       "\x01\x01\x01 x=3",
-      "al",
-      expectedAlpha,
-      sizeof(expectedAlpha) / sizeof(const char *));
+      "mag",
+      expectedMage,
+      sizeof(expectedMage) / sizeof(const char *));
 }
