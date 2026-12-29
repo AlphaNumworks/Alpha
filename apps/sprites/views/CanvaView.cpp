@@ -6,9 +6,6 @@
 #include "kandinsky/rect.h"
 #include <escher/palette.h>
 
-#include "ion/src/simulator/shared/window.h"
-#include <ion/timing.h>
-
 extern "C" {
     #include "py/misc.h"
 }
@@ -90,9 +87,6 @@ namespace Sprites
 
         // NOTE: Clear background of everything that is not the canvas, palette, preview, coordinates or tools
         clearBackground(ctx, rect, excluded, sizeof(excluded) / sizeof(excluded[0]));
-
-        Ion::Simulator::Window::refresh();
-        Ion::Timing::msleep(150);
 
         // NOTE: Draw editor
         for (int y = 0; y < k_numberOfPixels; ++y) {
