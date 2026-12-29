@@ -20,8 +20,8 @@ mp_obj_t modalpha_scene_make_new(
 )
 {
     mp_arg_check_num(n_args, n_kw, 0, 0, false);
-
     modalpha_scene_obj_t* thus = mp_obj_malloc(modalpha_scene_obj_t, type);
+    thus->is_dirty = false;
     return MP_OBJ_FROM_PTR(thus);
 }
 
