@@ -1,20 +1,20 @@
 #include "py/qstr.h"
 extern "C" {
     #include "py/runtime.h"
-    #include "modalpha_scenemgr.h"
+    #include "modmage_scenemgr.h"
     #include <py/obj.h>
 }
 
-typedef struct modalpha_scene_obj_s modalpha_scene_obj_t;
+typedef struct modmage_scene_obj_s modmage_scene_obj_t;
 
-typedef struct modalpha_scenemgr_obj_s {
+typedef struct modmage_scenemgr_obj_s {
 
     mp_obj_base_t base;
     mp_obj_t      stack;
 
-} modalpha_scenemgr_obj_t;
+} modmage_scenemgr_obj_t;
 
-mp_obj_t modalpha_scenemgr_make_new(
+mp_obj_t modmage_scenemgr_make_new(
     const mp_obj_type_t *type,
     size_t n_args,
     size_t n_kw,
@@ -23,18 +23,18 @@ mp_obj_t modalpha_scenemgr_make_new(
 {
     mp_arg_check_num(n_args, n_kw, 0, 0, false);
 
-    modalpha_scenemgr_obj_t *thus = mp_obj_malloc(modalpha_scenemgr_obj_t, type);
+    modmage_scenemgr_obj_t *thus = mp_obj_malloc(modmage_scenemgr_obj_t, type);
     thus->stack = mp_obj_new_list(0, NULL);
     return MP_OBJ_FROM_PTR(thus);
 }
 
-mp_obj_t modalpha_scenemgr_push(
+mp_obj_t modmage_scenemgr_push(
     size_t n_args,
     const mp_obj_t *args
 )
 {
-    modalpha_scenemgr_obj_t *thus  = (modalpha_scenemgr_obj_t*)MP_OBJ_TO_PTR(args[0]);
-    modalpha_scene_obj_t    *scene = (modalpha_scene_obj_t*)MP_OBJ_TO_PTR(args[1]);
+    modmage_scenemgr_obj_t *thus  = (modmage_scenemgr_obj_t*)MP_OBJ_TO_PTR(args[0]);
+    modmage_scene_obj_t    *scene = (modmage_scene_obj_t*)MP_OBJ_TO_PTR(args[1]);
 
     mp_obj_t              ctx   = (n_args >= 3) ? args[2] : mp_const_none;
 
@@ -48,12 +48,12 @@ mp_obj_t modalpha_scenemgr_push(
     return MP_OBJ_FROM_PTR(scene);
 }
 
-mp_obj_t modalpha_scenemgr_pop(
+mp_obj_t modmage_scenemgr_pop(
     size_t n_args,
     const mp_obj_t *args
 )
 {
-    modalpha_scenemgr_obj_t *thus  = (modalpha_scenemgr_obj_t*)MP_OBJ_TO_PTR(args[0]);
+    modmage_scenemgr_obj_t *thus  = (modmage_scenemgr_obj_t*)MP_OBJ_TO_PTR(args[0]);
     mp_obj_t              ctx   = (n_args >= 2) ? args[1] : mp_const_none;
 
     mp_obj_t dest[2];
@@ -68,11 +68,11 @@ mp_obj_t modalpha_scenemgr_pop(
     return scene;
 }
 
-mp_obj_t modalpha_scenemgr_current(
+mp_obj_t modmage_scenemgr_current(
     mp_obj_t thus_obj
 )
 {
-    modalpha_scenemgr_obj_t *thus = (modalpha_scenemgr_obj_t*)MP_OBJ_TO_PTR(thus_obj);
+    modmage_scenemgr_obj_t *thus = (modmage_scenemgr_obj_t*)MP_OBJ_TO_PTR(thus_obj);
 
     size_t len;
     mp_obj_t *items;
@@ -80,15 +80,15 @@ mp_obj_t modalpha_scenemgr_current(
     return (len > 0) ? items[len - 1] : mp_const_none;
 }
 
-mp_obj_t modalpha_scenemgr_change(
+mp_obj_t modmage_scenemgr_change(
     size_t n_args,
     const mp_obj_t *args
 )
 {
-    while (modalpha_scenemgr_current(args[0]) != mp_const_none) {
+    while (modmage_scenemgr_current(args[0]) != mp_const_none) {
         const mp_obj_t tmp[2] = {args[0], (n_args >= 3) ? args[2] : mp_const_none};
-        modalpha_scenemgr_pop(n_args, tmp);
+        modmage_scenemgr_pop(n_args, tmp);
     }
-    modalpha_scenemgr_push(n_args, args);
+    modmage_scenemgr_push(n_args, args);
     return args[1];
 }

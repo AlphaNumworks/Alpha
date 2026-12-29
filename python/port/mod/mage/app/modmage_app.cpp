@@ -2,26 +2,26 @@
 #include "kandinsky/ion_context.h"
 #include "port.h"
 extern "C" {
-    #include "mod/alpha/events/bus/modalpha_eventbus.h"
-    #include "mod/alpha/keyboard/modalpha_keyboard.h"
+    #include "mod/mage/events/bus/modmage_eventbus.h"
+    #include "mod/mage/keyboard/modmage_keyboard.h"
     #include "helpers.h"
     #include "py/qstr.h"
     #include "py/misc.h"
     #include "py/gc.h"
-    #include "modalpha_app.h"
+    #include "modmage_app.h"
     #include "py/obj.h"
     #include "py/runtime.h"
-    #include "mod/alpha/scenemanager/modalpha_scenemgr.h"
+    #include "mod/mage/scenemanager/modmage_scenemgr.h"
 }
 
-extern const mp_obj_type_t   modalpha_scenemgr_type;
-extern const mp_obj_type_t   modalpha_keyboard_type;
-extern const mp_obj_type_t   modalpha_eventbus_type;
+extern const mp_obj_type_t   modmage_scenemgr_type;
+extern const mp_obj_type_t   modmage_keyboard_type;
+extern const mp_obj_type_t   modmage_eventbus_type;
 
 /**
  * @brief The App class basicaly
  */
-typedef struct modalpha_app_obj_s {
+typedef struct modmage_app_obj_s {
 
     mp_obj_base_t base;                  //!< The base, idk what is that for ...
     mp_obj_t      scenemgr;              //!< Scene manager bro
@@ -32,9 +32,9 @@ typedef struct modalpha_app_obj_s {
     int           tickrate   = 30;       //!< The desired tickrate
     float         frame_time = 1.0 / 30; //!< The tickrate
 
-} modalpha_app_obj_t;
+} modmage_app_obj_t;
 
-mp_obj_t modalpha_app_make_new(
+mp_obj_t modmage_app_make_new(
     const mp_obj_type_t *type,
     size_t n_args,
     size_t n_kw,
@@ -43,23 +43,23 @@ mp_obj_t modalpha_app_make_new(
 {
     mp_arg_check_num(n_args, n_kw, 0, 1, false);
 
-    modalpha_app_obj_t* thus = mp_obj_malloc(modalpha_app_obj_t, type);
+    modmage_app_obj_t* thus = mp_obj_malloc(modmage_app_obj_t, type);
     thus->is_running = false;
     thus->tickrate   = 30;
     thus->frame_time = 1.0 / 30;
     thus->debug     = (n_args > 0 && args[0] == mp_const_true);
-    thus->scenemgr   = modalpha_scenemgr_make_new(&modalpha_scenemgr_type, 0, 0, NULL);
-    thus->keyboard   = modalpha_keyboard_make_new(&modalpha_keyboard_type, 0, 0, NULL);
-    thus->events     = modalpha_eventbus_make_new(&modalpha_eventbus_type, 0, 0, NULL);
+    thus->scenemgr   = modmage_scenemgr_make_new(&modmage_scenemgr_type, 0, 0, NULL);
+    thus->keyboard   = modmage_keyboard_make_new(&modmage_keyboard_type, 0, 0, NULL);
+    thus->events     = modmage_eventbus_make_new(&modmage_eventbus_type, 0, 0, NULL);
     return MP_OBJ_FROM_PTR(thus);
 }
 
-void modalpha_app_attributes(
+void modmage_app_attributes(
     mp_obj_t thus_obj,
     qstr attribute,
     mp_obj_t *dest
 ) {
-    modalpha_app_obj_t *app = (modalpha_app_obj_t *)MP_OBJ_TO_PTR(thus_obj);
+    modmage_app_obj_t *app = (modmage_app_obj_t *)MP_OBJ_TO_PTR(thus_obj);
 
     if (dest[0] != MP_OBJ_NULL) return;
 
@@ -74,12 +74,12 @@ void modalpha_app_attributes(
     }
 }
 
-mp_obj_t modalpha_app_set_tickrate(
+mp_obj_t modmage_app_set_tickrate(
     mp_obj_t thus_obj,
     mp_obj_t tickrate
 )
 {
-    modalpha_app_obj_t *thus = (modalpha_app_obj_t*)thus_obj;
+    modmage_app_obj_t *thus = (modmage_app_obj_t*)thus_obj;
 
     double new_tickrate = mp_obj_get_int(tickrate);
 
@@ -92,11 +92,11 @@ mp_obj_t modalpha_app_set_tickrate(
     return mp_obj_new_int(thus->tickrate);
 }
 
-mp_obj_t modalpha_app_run(
+mp_obj_t modmage_app_run(
     mp_obj_t thus_obj
 )
 {
-    modalpha_app_obj_t* thus = (modalpha_app_obj_t*)MP_OBJ_TO_PTR(thus_obj);
+    modmage_app_obj_t* thus = (modmage_app_obj_t*)MP_OBJ_TO_PTR(thus_obj);
     mp_obj_t scene;
     mp_obj_t dest[3];
     double ts      = Ion::Timing::millis() / 1000.0;
@@ -109,10 +109,10 @@ mp_obj_t modalpha_app_run(
         last_ts = ts;
         ts = Ion::Timing::millis() / 1000.0;
 
-        modalpha_keyboard_update(thus->keyboard);
+        modmage_keyboard_update(thus->keyboard);
         mp_handle_pending(MP_HANDLE_PENDING_CALLBACKS_AND_EXCEPTIONS);
 
-        scene = modalpha_scenemgr_current(thus->scenemgr);
+        scene = modmage_scenemgr_current(thus->scenemgr);
 
         if (scene == mp_const_none) break;
 

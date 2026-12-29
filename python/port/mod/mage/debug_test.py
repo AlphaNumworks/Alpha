@@ -1,8 +1,8 @@
-import alpha
+import mage
 from kandinsky import fill_rect
 
 
-class MainScene(alpha.Scene):
+class MainScene(mage.Scene):
     def update(self, app):
         pass
 
@@ -10,6 +10,6 @@ class MainScene(alpha.Scene):
         fill_rect(100, 100, 50, 50, (255, 0, 0))
 
 
-app = alpha.App(True)
+app = mage.App(True)
 app.scenes.push(MainScene())
 app.run()

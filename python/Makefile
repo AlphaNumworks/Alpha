@@ -171,26 +171,26 @@ port_src += $(addprefix python/port/,\
   mod/turtle/modturtle_table.c \
   mod/turtle/turtle.cpp \
   \
-  mod/alpha/modalpha.cpp \
-  mod/alpha/modalpha_table.c \
+  mod/mage/modmage.cpp \
+  mod/mage/modmage_table.c \
   \
-  mod/alpha/app/modalpha_app.cpp \
-  mod/alpha/app/modalpha_app_table.c \
+  mod/mage/app/modmage_app.cpp \
+  mod/mage/app/modmage_app_table.c \
   \
-  mod/alpha/scenes/modalpha_scene.cpp \
-  mod/alpha/scenes/modalpha_scene_table.c \
+  mod/mage/scenes/modmage_scene.cpp \
+  mod/mage/scenes/modmage_scene_table.c \
   \
-  mod/alpha/scenemanager/modalpha_scenemgr.cpp \
-  mod/alpha/scenemanager/modalpha_scenemgr_table.c \
+  mod/mage/scenemanager/modmage_scenemgr.cpp \
+  mod/mage/scenemanager/modmage_scenemgr_table.c \
   \
-  mod/alpha/keyboard/modalpha_keyboard.cpp \
-  mod/alpha/keyboard/modalpha_keyboard_table.c \
+  mod/mage/keyboard/modmage_keyboard.cpp \
+  mod/mage/keyboard/modmage_keyboard_table.c \
   \
-  mod/alpha/events/modalpha_event.cpp \
-  mod/alpha/events/modalpha_event_table.c \
+  mod/mage/events/modmage_event.cpp \
+  mod/mage/events/modmage_event_table.c \
   \
-  mod/alpha/events/bus/modalpha_eventbus.cpp \
-  mod/alpha/events/bus/modalpha_eventbus_table.c \
+  mod/mage/events/bus/modmage_eventbus.cpp \
+  mod/mage/events/bus/modmage_eventbus_table.c \
   \
   mphalport.c \
 )
@@ -280,6 +280,6 @@ tests_src += $(addprefix python/test/,\
   time.cpp \
   turtle.cpp \
   matplotlib.cpp \
-  alpha.cpp \
+  mage.cpp \
   ulab.cpp \
 )
