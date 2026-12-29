@@ -10,7 +10,7 @@ extern const mp_obj_type_t   modmage_event_type;
 extern const mp_obj_type_t   modmage_eventbus_type;
 
 static MP_DEFINE_CONST_FUN_OBJ_0(modmage_key___init___obj, modmage___init__);
-static MP_DEFINE_CONST_FUN_OBJ_3(modmage_draw_sprite_obj, modmage_draw_sprite);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(modmage_draw_sprite_obj, 3, 4, modmage_draw_sprite);
 static MP_DEFINE_CONST_FUN_OBJ_1(modmage_draw_sprites_obj, modmage_draw_sprites);
 static MP_DEFINE_CONST_FUN_OBJ_0(modmage_list_sprites_obj, modmage_list_sprites);
 

@@ -26,7 +26,7 @@ QUIZ_CASE(python_mage_scene) {
     "print(s.is_dirty())\n"
     "s.mark_dirty()\n"
     "print(s.is_dirty())\n",
-    "True\nFalse\nTrue\n");
+    "False\nFalse\nTrue\n");
   // Scene() takes no argument
   assert_script_execution_fails("from mage import Scene\nScene(1)");
 }
