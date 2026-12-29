@@ -9,6 +9,7 @@ OMEGA_VERSION ?= 2.1.0
 OMEGA_VERSION_SHORT ?= 2.1 # 3 chars max, required for compatibility
 UPSILON_VERSION ?= 1.2.0
 ALPHA_VERSION ?= 1.1.0
+ALPHA_MAJOR ?= IXIA
 # OMEGA_USERNAME ?= N/A
 OMEGA_STATE ?= dev
 EPSILON_APPS ?= calculation code sprites graph sequence statistics regression probability solver rpn atomic settings reader external
