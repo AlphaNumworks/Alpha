@@ -10,7 +10,7 @@ extern const mp_obj_type_t   modalpha_event_type;
 extern const mp_obj_type_t   modalpha_eventbus_type;
 
 static MP_DEFINE_CONST_FUN_OBJ_0(modalpha_key___init___obj, modalpha___init__);
-static MP_DEFINE_CONST_FUN_OBJ_3(modalpha_draw_sprite_obj, modalpha_draw_sprite);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(modalpha_draw_sprite_obj, 3, 4, modalpha_draw_sprite);
 static MP_DEFINE_CONST_FUN_OBJ_1(modalpha_draw_sprites_obj, modalpha_draw_sprites);
 static MP_DEFINE_CONST_FUN_OBJ_0(modalpha_list_sprites_obj, modalpha_list_sprites);
 

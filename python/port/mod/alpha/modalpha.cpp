@@ -16,10 +16,11 @@ mp_obj_t modalpha___init__() {
 struct SpriteDrawData {
     Sprites::Sprite::Data data;
     KDRect rect;
+    unsigned int scale;
 };
 
 // resolve the sprite and its destination
-static SpriteDrawData prepare_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
+static SpriteDrawData prepare_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo, unsigned int scaleo)
 {
     size_t len;
     const char * name = mp_obj_str_get_data(nameo, &len);
@@ -34,35 +35,65 @@ static SpriteDrawData prepare_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
     int x = mp_obj_get_int(xo);
     int y = mp_obj_get_int(yo);
 
-    return {s.value(), KDRect(x, y, 16, 16)};
+    return {s.value(), KDRect(x, y, 16 * scaleo, 16 * scaleo), scaleo};
 }
 
 // draw the sprite in the given rect && blend it with the others pixels
-static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect)
+static void draw_sprite_basic(Sprites::Sprite::Data d, KDRect rect, int scale)
 {
-    KDColor pixels[256];
+    size_t buffer_size = 16 * scale * 16 * scale;
+    KDColor pixels[buffer_size];
 
     KDIonContext::sharedContext()->getPixels(rect, pixels);
 
     KDColor c1;
     KDColor c2;
     uint8_t a;
-    for (size_t i = 0; i < 256; ++i) {
-        c1 = pixels[i];
-        c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[i]);
-        a = (uint8_t)((((uint8_t*)d.buffer)[i]) & 0x03);
-        pixels[i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
+
+    // Au cas ou pour scale=1 on va dans l'ancienne boucle
+    if (scale > 1) {
+        for (size_t y = 0; y < 16; ++y) {
+            for (size_t x = 0; x < 16; ++x) {
+                // Semble un peu lent...
+                a = (uint8_t)((((uint8_t*)d.buffer)[y * 16 + x]) & 0x03);
+                if (a == 0) continue;
+                c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[y * 16 + x]);
+                for (size_t j = 0; j < scale; ++j) {
+                    for (size_t i = 0; i < scale; ++i) {
+                        c1 = pixels[(y * scale + j) * (16 * scale) + x * scale + i];
+                        pixels[(y * scale + j) * (16 * scale) + x * scale + i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
+                    }
+                }
+            }
+        }
+    } else {
+        for (size_t i = 0; i < buffer_size; ++i) {
+            c1 = pixels[i];
+            c2 = Sprites::CanvaView::toKDColor(((uint8_t *)d.buffer)[i]);
+            a = (uint8_t)((((uint8_t*)d.buffer)[i]) & 0x03);
+            pixels[i] = KDColor::blend(c2, c1, (uint8_t)(a * 85));
+        }
     }
 
     KDIonContext::sharedContext()->fillRectWithPixels(rect, pixels, nullptr);
 }
 
 // python interface: draw one sprite
-mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
+mp_obj_t modalpha_draw_sprite(size_t nargs, const mp_obj_t *args)
+// mp_obj_t modalpha_draw_sprite(mp_obj_t nameo, mp_obj_t xo, mp_obj_t yo)
 {
-    SpriteDrawData sprite = prepare_sprite(nameo, xo, yo);
+    mp_obj_t nameo = args[0];
+    mp_obj_t xo = args[1];
+    mp_obj_t yo = args[2];
+
+    unsigned int scaleo = nargs > 3 ? (unsigned int)mp_obj_get_int(args[3]) : 1u;
+
+    // Plus que 4 = big memory boum ??
+    if (scaleo > 4) scaleo = 4;
+
+    SpriteDrawData sprite = prepare_sprite(nameo, xo, yo, scaleo);
     MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
-    draw_sprite_basic(sprite.data, sprite.rect);
+    draw_sprite_basic(sprite.data, sprite.rect, scaleo);
     return mp_const_none;
 }
 
@@ -78,8 +109,8 @@ mp_obj_t modalpha_draw_sprites(mp_obj_t sprites)
     MicroPython::ExecutionEnvironment::currentExecutionEnvironment()->displaySandbox();
     while ((item = mp_iternext(iterator)) != MP_OBJ_STOP_ITERATION) {
         mp_obj_get_array_fixed_n(item, 3, &args);
-        SpriteDrawData sprite = prepare_sprite(args[0], args[1], args[2]);
-        draw_sprite_basic(sprite.data, sprite.rect);
+        SpriteDrawData sprite = prepare_sprite(args[0], args[1], args[2], 1);
+        draw_sprite_basic(sprite.data, sprite.rect, 1);
     }
     return mp_const_none;
 }
