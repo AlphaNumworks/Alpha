@@ -17,6 +17,9 @@
 #error This file expects OMEGA_STATE to be defined
 #endif
 
+#ifndef ALPHA_MAJOR
+#error This file expects ALPHA_MAJOR to be defined
+#endif
 
 using namespace Shared;
 namespace Settings {
@@ -64,6 +67,16 @@ bool AboutController::handleEvent(Ion::Events::Event event) {
           myCell->setAccessoryText(Ion::patchLevel());
         }
         return true;
+      }
+      if (childLabel == I18n::Message::AlphaVersion) {
+        MessageTableCellWithBuffer * myCell = (MessageTableCellWithBuffer *)m_selectableTableView.selectedCell();
+        if (strcmp(myCell->accessoryText(), Ion::alphaVersion()) == 0) {
+          myCell->setAccessoryText(MP_STRINGIFY(ALPHA_MAJOR)); //Change for public/dev
+          return true;
+        }
+        myCell->setAccessoryText(Ion::alphaVersion());
+        return true;
+
       }
       if (childLabel == I18n::Message::UpsilonVersion) {
         MessageTableCellWithBuffer * myCell = (MessageTableCellWithBuffer *)m_selectableTableView.selectedCell();
