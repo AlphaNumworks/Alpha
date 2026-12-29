@@ -119,6 +119,11 @@ namespace Sprites
             for (size_t x = 0; x < k_previewNumberOfCells; ++x) {
                 uint8_t cuint = m_buff[y * k_numberOfPixels + x];
                 if ((cuint & 3) == 0) {
+                    // NOTE: redraw trans pixels to rm previously drawn colors
+                    ctx->setPixel(
+                        KDPoint(x + k_previewOffsetX, y + k_previewOffsetY),
+                        Palette::GrayBright
+                    );
                     continue;
                 }
                 ctx->setPixel(KDPoint(x + k_previewOffsetX, y + k_previewOffsetY), toKDColor(cuint));
