@@ -3,4 +3,4 @@
 	url = https://github.com/UpsilonNumworks/RPN.git
 [submodule "apps/atomic"]
 	path = apps/atomic
-	url = https://github.com/UpsilonNumworks/atomic.git
+	url = git@github.com:lolazydev/atomic.git
