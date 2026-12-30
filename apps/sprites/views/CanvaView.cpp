@@ -28,41 +28,46 @@ namespace Sprites
         // Aha
     }
 
-    // recursivelly clear the background but not the excluded rects
     static void clearBackground(KDContext *ctx, KDRect rect,
         const KDRect *excluded, int count)
     {
-        if (rect.isEmpty())
-            return;
+        // check every pixel in the rect and fill it with gray
+        // if it's not in any of the excluded rectangles
+        for (int y = rect.top(); y <= rect.bottom(); y++) {
+            int x = rect.left();
 
-        if (count == 0) {
-            ctx->fillRect(rect, Palette::GrayBright);
-            return;
+            while (x <= rect.right()) {
+                int next = rect.right() + 1;
+                bool s = false;
+
+                // check if the current pixel is in any of the excluded rectangles
+                for (int i = 0; i < count; i++) {
+                    const KDRect &r = excluded[i];
+
+                    if (y < r.top() || y > r.bottom())
+                        continue;
+
+                    if (x >= r.left() && x <= r.right()) {
+                        x = r.right() + 1;
+                        s = true; // the current pixel is in an excluded rectangle
+                        break;
+                    }
+
+                    if (r.left() > x)
+                        next = std::min<int>(next, r.left());
+                }
+
+                if (s) // skip, elseways draw the rectangle
+                    continue;
+
+                ctx->fillRect(
+                    KDRect(x, y, next - x, 1),
+                    Palette::GrayBright
+                );
+
+                x = next;
+            }
         }
-
-        KDRect cut = rect.intersectedWith(excluded[0]);
-
-        if (cut.isEmpty()) {
-            clearBackground(ctx, rect, excluded + 1, count - 1);
-            return;
-        }
-
-        KDRect parts[] = {
-            KDRect(rect.x(), rect.y(),
-                rect.width(), cut.y() - rect.y()),
-
-            KDRect(rect.x(), cut.bottom() + 1,
-                rect.width(), rect.bottom() - cut.bottom()),
-
-            KDRect(rect.x(), cut.y(),
-                cut.x() - rect.x(), cut.height()),
-
-            KDRect(cut.right() + 1, cut.y(),
-                rect.right() - cut.right(), cut.height())
-        };
-
-        for (const KDRect &part : parts)
-            clearBackground(ctx, part, excluded + 1, count - 1);
     }
 
     void CanvaView::drawRect(KDContext * ctx, KDRect rect) const
