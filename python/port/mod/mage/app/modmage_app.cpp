@@ -27,6 +27,7 @@ typedef struct modmage_app_obj_s {
     mp_obj_t      scenemgr;              //!< Scene manager bro
     mp_obj_t      keyboard;              //!< Keyboard
     mp_obj_t      events;                //!< Event bus
+    mp_obj_t      context;               //!< Context (custom data)
     bool          is_running = false;    //!< Is the app running
     bool          debug      = false;    //!< Is the app in debug mode
     int           tickrate   = 30;       //!< The desired tickrate
@@ -51,6 +52,7 @@ mp_obj_t modmage_app_make_new(
     thus->scenemgr   = modmage_scenemgr_make_new(&modmage_scenemgr_type, 0, 0, NULL);
     thus->keyboard   = modmage_keyboard_make_new(&modmage_keyboard_type, 0, 0, NULL);
     thus->events     = modmage_eventbus_make_new(&modmage_eventbus_type, 0, 0, NULL);
+    thus->context    = mp_obj_new_dict(0);
     return MP_OBJ_FROM_PTR(thus);
 }
 
@@ -69,6 +71,8 @@ void modmage_app_attributes(
         dest[0] = app->keyboard;
     } else if (attribute == MP_QSTR_events) {
         dest[0] = app->events;
+    } else if (attribute == MP_QSTR_context) {
+        dest[0] = app->context;
     } else {
         dest[1] = MP_OBJ_SENTINEL;
     }

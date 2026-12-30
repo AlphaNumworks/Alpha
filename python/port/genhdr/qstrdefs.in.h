@@ -556,6 +556,7 @@ Q(scenes)
 Q(keyboard)
 Q(events)
 Q(set_tickrate)
+Q(context)
 
 // Mage Scene QSTRs
 Q(Scene)

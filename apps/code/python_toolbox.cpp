@@ -493,6 +493,7 @@ const ToolboxMessageTree MageAppModuleChildren[] = {
   ToolboxMessageTree::Leaf(I18n::Message::PythonCommandMageAppScenes, I18n::Message::PythonMageAppScenes, false, I18n::Message::PythonCommandMageAppScenesWithoutArg),
   ToolboxMessageTree::Leaf(I18n::Message::PythonCommandMageAppKeyboard, I18n::Message::PythonMageAppKeyboard, false, I18n::Message::PythonCommandMageAppKeyboardWithoutArg),
   ToolboxMessageTree::Leaf(I18n::Message::PythonCommandMageAppEvents, I18n::Message::PythonMageAppEvents, false, I18n::Message::PythonCommandMageAppEventsWithoutArg),
+  ToolboxMessageTree::Leaf(I18n::Message::PythonCommandMageAppContext, I18n::Message::PythonMageAppContext, false, I18n::Message::PythonCommandMageAppContextWithoutArg),
 };
 
 const ToolboxMessageTree MageSceneModuleChildren[] = {
