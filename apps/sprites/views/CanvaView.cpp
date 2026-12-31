@@ -28,11 +28,70 @@ namespace Sprites
         // Aha
     }
 
+    static void clearBackground(KDContext *ctx, KDRect rect,
+        const KDRect *excluded, int count)
+    {
+        // check every pixel in the rect and fill it with gray
+        // if it's not in any of the excluded rectangles
+        for (int y = rect.top(); y <= rect.bottom(); y++) {
+            int x = rect.left();
+
+            while (x <= rect.right()) {
+                int next = rect.right() + 1;
+                bool s = false;
+
+                // check if the current pixel is in any of the excluded rectangles
+                for (int i = 0; i < count; i++) {
+                    const KDRect &r = excluded[i];
+
+                    if (y < r.top() || y > r.bottom())
+                        continue;
+
+                    if (x >= r.left() && x <= r.right()) {
+                        x = r.right() + 1;
+                        s = true; // the current pixel is in an excluded rectangle
+                        break;
+                    }
+
+                    if (r.left() > x)
+                        next = std::min<int>(next, r.left());
+                }
+
+                if (s) // skip, elseways draw the rectangle
+                    continue;
+
+                ctx->fillRect(
+                    KDRect(x, y, next - x, 1),
+                    Palette::GrayBright
+                );
+
+                x = next;
+            }
+        }
+    }
+
     void CanvaView::drawRect(KDContext * ctx, KDRect rect) const
     {
         KDCoordinate h = m_pixelCellSize / 2;
 
-        ctx->fillRect(rect, Palette::GrayBright);
+        //  to get the size of the font
+        const auto *font = KDFont::ItalicSmallFont;
+
+        // tab of everything that should not be cleared
+        const KDRect excluded[] = {
+            canvasRect(KDRect(0, 0, 16, 16)), // canva itslef
+            KDRect(k_paletteOffsetX, 0, 112, 112), // palette
+            KDRect(k_previewOffsetX - 1, k_previewOffsetY - 1, 18, 18), // preview 
+            KDRect(KDPoint(k_previewOffsetX, k_previewOffsetY - 15), font->stringSize("prwv")), // preview text
+            KDRect(KDPoint(k_previewOffsetX + 80, k_previewOffsetY), font->stringSize("x: 00")), // coords x 
+            KDRect(KDPoint(k_previewOffsetX + 80, k_previewOffsetY + 15), font->stringSize("y: 00")), // coords y
+            toolCell(Tool::Pix),// Tools (return KDRect)
+            toolCell(Tool::Rect),
+            toolCell(Tool::Circle)
+        };
+
+        // NOTE: Clear background of everything that is not the canvas, palette, preview, coordinates or tools
+        clearBackground(ctx, rect, excluded, sizeof(excluded) / sizeof(excluded[0]));
 
         // NOTE: Draw editor
         for (int y = 0; y < k_numberOfPixels; ++y) {
@@ -65,6 +124,11 @@ namespace Sprites
             for (size_t x = 0; x < k_previewNumberOfCells; ++x) {
                 uint8_t cuint = m_buff[y * k_numberOfPixels + x];
                 if ((cuint & 3) == 0) {
+                    // NOTE: redraw trans pixels to rm previously drawn colors
+                    ctx->setPixel(
+                        KDPoint(x + k_previewOffsetX, y + k_previewOffsetY),
+                        Palette::GrayBright
+                    );
                     continue;
                 }
                 ctx->setPixel(KDPoint(x + k_previewOffsetX, y + k_previewOffsetY), toKDColor(cuint));
